@@ -1,5 +1,5 @@
 """Rendert die Heldinnen als Bilder: Höhenfelder, Hautlicht, Strähnen, Stoff, Metall.
-Aufruf: python3 figur.py ZIELORDNER SKALA [id ...]"""
+Aufruf: python3 figur.py [blinzeln] ZIELORDNER SKALA [id ...]"""
 import sys,os,math,numpy as np,skia
 from scipy.ndimage import gaussian_filter as gf,distance_transform_edt as edt,zoom
 from scipy.interpolate import PchipInterpolator as PI
@@ -158,7 +158,7 @@ def koerper():
     ma,ha=limb([(82.2,222),(80.5,252),(81,300)],[17.7,18.4,16.2]);mb,hb=limb([(119,222),(120.5,252),(119,300)],[17.7,18.4,16.2])
     h=np.maximum(h,np.maximum(ha,hb)*(Y>206));m=np.maximum(m,np.maximum(ma,mb)*(Y>221))
     h=blur(h,.9)
-    h+=blob(85.5,127,9.8,9.2,5.4)+blob(115.5,127,9.8,9.2,5.4)
+    h+=blob(85.5,127,11.2,10.4,10.4)+blob(115.5,127,11.2,10.4,10.4)
     h+=ridge([(97,97),(84,95.5),(70,99)],1.1,1.3)+ridge([(103.5,97),(117,95.5),(131,99)],1.1,1.3)+blob(100.3,97,2.2,2,-1.5)
     h+=ridge([(94.5,72),(98.5,95)],1.4,.9)+ridge([(106,72),(102,95)],1.4,.9)
     h+=ridge([(101.5,146),(101.3,186)],1.6,-.42)+ridge([(91,150),(91.5,178),(95,196)],2.6,-.25)+ridge([(112,150),(111,178),(107,196)],2.6,-.25)
@@ -221,6 +221,12 @@ def gesicht(B,c,r):
         for s in(-1,1):
             q=100+s*8.7;I=(q-s*4.7*ew,50.8);O=(q+s*5.1*ew,49.3-ti)
             up=f'C{I[0]+s*1.8} 47.300 {O[0]-s*3.2} 45.700 {O[0]} {O[1]}';lo=f'C{O[0]-s*1.6} 52.400 {I[0]+s*3} 53.500 {I[0]} {I[1]}'
+            if c.get('zu'):
+                zq=np.random.default_rng(4);lid=f'M{I[0]} {I[1]}C{I[0]+s*2.5} 53.600 {O[0]-s*2} 53 {O[0]+s*.9} {O[1]+.4}'
+                k.drawPath(P(f'M{I[0]+s*.8} 48.400C{I[0]+s*3} 45.900 {O[0]-s*3} 44.900 {O[0]+s*.8} {O[1]-1.6}'),pt('#4a1f1c',.4,.3,bl=.18));k.drawPath(P(lid),pt('#3a1512',.5,1,bl=.4));k.drawPath(P(lid),pt(dark*.6,.97,.62))
+                for i in range(24):
+                    f=.15+.85*i/23;b=bez([I,(I[0]+s*2.5,53.6),(O[0]-s*2,53),(O[0]+s*.9,O[1]+.4)],[f])[0];l=.8+1.1*f;an=s*(-.3+1.2*f);k.drawLine(b[0],b[1],b[0]+l*math.sin(an),b[1]+l*math.cos(an)*.8,pt(dark*.4,.9,.16))
+                continue
             al=P(f'M{I[0]} {I[1]}{up}{lo}Z');k.save();k.clipPath(al,True)
             k.drawPath(al,pt('#efe6e2'));k.drawCircle(I[0],I[1]+.2,1.1,pt('#d98a80',.8,bl=.35));k.drawCircle(O[0],O[1]+.8,1.3,pt('#c9a29a',.6,bl=.5))
             ix,iy,R=q+.1,49.5,2.75;e=hexc(c['eye']);k.drawCircle(ix,iy,R,pt(e*.28))
@@ -423,6 +429,34 @@ def prop(B,c):
     elif p=='staff':
         stab(B,116,'#6b4630' if c['id']!='solenne' else '#c98a2e');tube(B,'M154 124C140 118 138 104 146 96M154 124C168 118 170 104 162 96',2.4,6,g);tube(B,'M150 128H158',3,6,g);tube(B,'M150.500 134H157.500',1.6,6,g)
         B.glow(154,104,30,c['orb'],.55);m,h=limb([(154,104),(154.1,104)],[8.6,8.6]);B.lay(m,h,lin(c['orb'])*(1.1+.7*noise(8,5,oct=4)[...,None]),'gem',sh=.2);B.glow(154,105,9,c['orb'],.7);B.paint(lambda k:(k.drawOval(skia.Rect.MakeXYWH(148.5,98,4.2,3),pt(a=.95,bl=.3)),k.drawCircle(158,109,1.6,pt(a=.35,bl=.7))))
+    elif p=='angel':
+        m,h=limb([(153,296),(154.5,184),(158,110),(168,52)],[2,1.8,1.2,.5]);B.lay(m,h+.25*np.sin(Y*1.4),holz('#9a6a34',4),'leather',sh=.4)
+        for y in(160,130,100,75):tube(B,f'M{154.5+(184-y)*.055-1.6} {y}H{154.5+(184-y)*.055+3}',1,6,g,sh=.3)
+        m,h=limb([(160,204),(160.1,204)],[6,6]);B.lay(m,h,STEEL,'metal');gem(B,160,204,2,c['gem']);tube(B,'M160 204L169 209',1.4,8,g);gem(B,169.5,209.5,1.6,'#c8402c')
+        B.paint(lambda k:(k.drawPath(P('M168 52Q190 90 184 138'),pt('#fff',.85,.3)),k.drawPath(P('M184 146V152Q184 157 180 155'),pt('#dfe6ea',1,.7))));m,h=limb([(184,139),(184,144)],[2.6,3]);B.lay(m,h,lin('#fff')*(Y>141.5)[...,None]+lin('#e0392c')*(Y<=141.5)[...,None],'satin')
+    elif p=='blume':
+        m,h=limb([(154,296),(153,184),(155,112)],[1.8,1.8,1.5]);B.lay(m,h,stoff('#4f8a2e',3),'cloth',sh=.4)
+        for d in('M154 160C166 150 178 152 184 160C174 168 162 168 154 160Z','M154 226C166 216 180 218 188 228C176 236 162 234 154 226Z'):m=mask(d);B.lay(m,3*blur(m,1.5)+.3*np.sin((X-Y)*1.6),stoff('#5c9c34',5),'cloth')
+        for n_,r0,w,co in((18,25,3.6,'#f2a414'),(16,21,3.4,'#ffc92e')):
+            for i in range(n_):
+                a=i*2*math.pi/n_+(w>3.5)*.17;q=lambda v:(155+v*math.cos(a),104+v*math.sin(a));m,h=limb([q(8),q(r0*.66),q(r0)],[2,w,.5]);B.lay(m,h*.5+8+.12*np.sin(((X-155)*-math.sin(a)+(Y-104)*math.cos(a))*4),lin(co)*(.72+.35*np.clip(np.hypot(X-155,Y-104)/r0,0,1))[...,None],'cloth',sh=.3)
+        d=np.hypot(X-155,Y-104);an=np.arctan2(Y-104,X-155);m=np.clip((11-d)*K+.5,0,1);B.lay(m,12+np.sqrt(np.clip(150-d*d,0,None))*.4+.5*np.sin(an*13+d*1.6)*np.sin(an*13-d*1.6),lin('#5a2f12')*(1+.9*np.clip(np.sin(an*13+d*1.6),0,1)*(d>5))[...,None],'cloth',sh=.6)
+    elif p=='axt':
+        stab(B,80,'#5e3620',2)
+        for sg in(-1,1):
+            x=lambda v:154+sg*v;d=f'M{x(1)} 92C{x(12)} 92 {x(22)} 84 {x(27)} 74C{x(37)} 92 {x(37)} 118 {x(27)} 136C{x(22)} 126 {x(12)} 118 {x(1)} 118Z';m=mask(d);e=np.hypot(X-x(2),(Y-105)*.8);B.lay(m,3+1.8*blur(m,.8)-np.clip(e-25,0,9)*.5+.05*noise(5,2),STEEL*(.75+.5*(e>26))[...,None],'metal',sh=.5,sm=.3)
+            ornament(B,f'M{x(7)} 98C{x(16)} 98 {x(22)} 94 {x(25)} 90',2.2,'#ffd98a',.85);ornament(B,f'M{x(7)} 112C{x(16)} 112 {x(22)} 116 {x(25)} 120',2.2,'#ffd98a',.85)
+        tube(B,'M154 88V122',5.5,8,g);gem(B,154,105,3.4,c['gem']);m=mask('M150.500 86L154 68L157.500 86Z');B.lay(m,8-abs(X-154),STEEL,'metal')
+    elif p=='sense':
+        stab(B,78,'#2c1c22',1.8);B.glow(180,88,26,c['gem'],.3);m=mask('M150 72C174 54 197 74 198 124C190 97 174 88 151 90Z');e=blur(m,1.4);B.lay(m,2.6*e+.05*noise(4,3)+ridge([(152,80),(172,75),(188,88),(196,112)],1,.6),STEEL*.9,'metal',sh=.5,sm=.25);ornament(B,'M156 80C172 76 184 86 191 102',2.2,c['gem'],.9)
+        tube(B,'M154 70V94',5,8,g);gem(B,154,82,2.8,c['gem']);[tube(B,f'M151.800 {y}H156.200',1.3,6,g,sh=.3) for y in(120,140,215,235)]
+    elif p=='buch':
+        B.glow(172,116,34,c['orb'],.45);m,h=limb([(153,200),(158,148)],[1.8,1.1]);B.lay(m,h,holz('#5a3420',2),'leather');B.glow(158,146,8,c['orb'],.9)
+        for sg in(-1,1):
+            x=lambda v:172+sg*v;m=mask(f'M172 104Q{x(13)} 95 {x(27)} 102V136Q{x(13)} 129 172 138Z');B.lay(m,3+2*blur(m,1),stoff(c['a'],3),'leather',sh=.4);m=mask(f'M172 102Q{x(13)} 92 {x(25)} 99V132Q{x(13)} 125 172 135Z');u=abs(X-172)/25;B.lay(m,6+5*np.sin(np.clip(u,0,1)*2.6)+.1*np.sin(X*6),lin('#f8ecd0')*(.7+.3*np.clip(u*4,0,1))[...,None],'cloth',sh=.4)
+            B.paint(lambda k:[k.drawPath(P(f'M{x(4)} {105+i*4-.0}Q{x(13)} {100+i*4} {x(21.500)} {103.5+i*4}'),pt('#6b4a78',.75,.55)) for i in range(7)])
+        z=np.random.default_rng(6);B.paint(lambda k:[k.drawCircle(z.uniform(148,196),z.uniform(66,102),z.uniform(.3,1),pt(c['orb'],.9)) for _ in range(34)])
+        for (x,y,q) in((160,84,4),(178,74,5),(190,88,3)):B.paint(lambda k:(k.drawCircle(x,y,q,pt(c['orb'],.8,.4)),k.drawPath(P(f'M{x} {y-q}L{x+q*.87} {y+q*.5}L{x-q*.87} {y+q*.5}Z'),pt(c['orb'],.8,.35))))
     elif p=='bow':
         m,h=limb([(147,86),(163,104),(168,140),(160,166),(155,184),(160,202),(168,228),(163,264),(147,282)],[1,1.8,2.3,2.7,2.5,2.7,2.3,1.8,1]);B.paint(lambda k:k.drawLine(147,86,147,282,pt('#f6ecd8',.9,.35)));B.lay(m,h+.2*np.sin(Y*2),holz('#8a4f28',3),'leather',sh=.4)
         for y in(110,150,218,258):gem(B,float(np.interp(y,[104,140,166,202,228,264],[163,168,160,160,168,163])),y,1.5,c['gem'])
@@ -479,14 +513,14 @@ def hintergrund(B,c):
                 for i in range(n):
                     t=i/(n-1);a=math.radians(-62+t*118);l=l0+(l1-l0)*t;bx,by=100+s*(16+18*(1-t)*.5),124+t*22;ex,ey=bx+s*l*math.cos(a),by+l*math.sin(a);nx,ny=-(ey-by)/l*w,(ex-bx)/l*w
                     d=f'M{bx} {by}C{bx+(ex-bx)*.4+nx*.9} {by+(ey-by)*.4+ny*.9} {bx+(ex-bx)*.85+nx} {by+(ey-by)*.85+ny} {ex} {ey}C{bx+(ex-bx)*.85-nx*.6} {by+(ey-by)*.85-ny*.6} {bx+(ex-bx)*.4-nx*.6} {by+(ey-by)*.4-ny*.6} {bx} {by}Z'
-                    m=mask(d);ux,uy=(ex-bx)/l,(ey-by)/l;al=(X-bx)*ux+(Y-by)*uy;ac=abs(-(X-bx)*uy+(Y-by)*ux);B.lay(m,2*np.sqrt(np.clip(1-(ac/w)**2,0,1))+.16*np.sin((al-ac*1.3)*3.2),lin('#fff1cc')*(1-.25*row*.3),'satin',sh=.45,spec=.08,sm=.14);B.paint(lambda k:k.drawLine(bx,by,ex,ey,pt('#d9a441',.8,.4)))
+                    m=mask(d);ux,uy=(ex-bx)/l,(ey-by)/l;al=(X-bx)*ux+(Y-by)*uy;ac=abs(-(X-bx)*uy+(Y-by)*ux);B.lay(m,2*np.sqrt(np.clip(1-(ac/w)**2,0,1))+.16*np.sin((al-ac*1.3)*3.2),lin(c.get('wc','#fff1cc'))*(1-.25*row*.3),'satin',sh=.45,spec=.08,sm=.14);B.paint(lambda k:k.drawLine(bx,by,ex,ey,pt('#d9a441',.8,.4)))
     if c['ex']=='sun':
         r=np.hypot(X-100,Y-46);B.glow(100,46,60,'#ffb63a',.5);m=np.clip((1.3-abs(r-47))*K+.5,0,1);B.lay(m,np.sqrt(np.clip(1.7-(r-47)**2,0,None)),GOLD,'metal',sh=0)
         for i in range(24):
             a=i*math.pi/12;l=(56 if i%2 else 52);x,y=100+48*math.cos(a),46+48*math.sin(a);px,py=-math.sin(a)*1.6,math.cos(a)*1.6;m=mask(f'M{x+px} {y+py}L{100+l*math.cos(a)} {46+l*math.sin(a)}L{x-px} {y-py}Z');B.lay(m,3-abs((X-100)*-math.sin(a)+(Y-46)*math.cos(a)),GOLD,'metal',sh=0)
     if c['ex']=='fox':
         strands(B,c['h'],[(118,226),(150,232),(158,176),(168,120)],[(118,262),(186,276),(206,190),(178,108)],1900,amp=1,freq=1.4,seed=3,hl=.35,w=.5,j=2.2,cl=16)
-        strands(B,'#fff0dc',[(172,170),(174,150),(176,130),(176,106)],[(190,176),(192,156),(188,130),(177,102)],700,seed=4,under=False,hl=.5,j=2,w=.5)
+        strands(B,c.get('tip','#fff0dc'),[(172,170),(174,150),(176,130),(176,106)],[(190,176),(192,156),(188,130),(177,102)],700,seed=4,under=False,hl=.5,j=2,w=.5)
 def mantel(B,c):
     for s in(-1,1):
         x=lambda v:100+s*v;m=mask(f'M{x(30)} 98C{x(48)} 104 {x(56)} 170 {x(66)} 293H{x(24)}C{x(28)} 220 {x(22)} 160 {x(26)} 120Z');f=np.sin((X-100)*.55+(Y-100)*.02*s+noise(3,40,80)*2)
@@ -504,18 +538,26 @@ def kopf(B,c):
             for i in range(5):
                 a=i*1.257+.3;m,h=limb([(x+r*.25*math.cos(a),y+r*.25*math.sin(a)),(x+r*.65*math.cos(a),y+r*.65*math.sin(a)),(x+r*math.cos(a),y+r*math.sin(a))],[r*.14,r*.36,r*.2]);d=np.hypot(X-x,Y-y)/r;B.lay(m,h*.5+20+.12*np.sin(np.arctan2(Y-y,X-x)*30),lin('#fffaf0')*(1-np.clip(1-d*1.7,0,1)[...,None]*np.array([0,.25,.85])),'cloth',sh=.45)
             gem(B,x,y,r*.13,'#ffc22e')
+    if e=='kranz':
+        z=np.random.default_rng(8)
+        for i in range(17):
+            f=i/16;x=78+44*f;y=43-10.5*math.sin(math.pi*f);a=z.uniform(-.9,.9)-1.57;m,h=limb([(x,y),(x+3*math.cos(a),y+3*math.sin(a)),(x+6*math.cos(a),y+6*math.sin(a))],[.6,1.8,.3]);B.lay(m,h+20,stoff('#4f9a3c',i),'cloth',sh=.4)
+        for i,f in enumerate((.04,.2,.36,.52,.68,.84,.98)):
+            x=78+44*f;y=42-10.5*math.sin(math.pi*f);q=3.9 if i%2 else 3.1;co=['#ff7fa0','#fff2dc','#ffc93c'][i%3]
+            for j in range(6):a=j*1.047+i;m,h=limb([(x+q*.3*math.cos(a),y+q*.3*math.sin(a)),(x+q*.8*math.cos(a),y+q*.8*math.sin(a))],[q*.2,q*.38]);B.lay(m,h*.6+24,lin(co),'cloth',sh=.4)
+            gem(B,x,y,q*.2,'#ffb01e')
     if e=='pirate':
         m=mask('M66 37C68 12 86 3 101 3C116 3 134 12 136 37C122 27 80 27 66 37Z');B.lay(m,16*np.sqrt(np.clip(1-((X-101)/37)**2-((Y-36)/42)**2,0,1))+.5*noise(3,6),stoff('#2a2028',3)*(1+.2*noise(8,2)[...,None]),'leather',sh=.7)
         m=mask('M60 41C62 27 80 20 101 20C122 20 140 27 142 41C124 30 78 30 60 41Z');B.lay(m,14+4*blur(m,1.6)+.4*noise(4,5),stoff('#3a2a30',4),'leather',sh=.6);tube(B,'M60 41C78 30 124 30 142 41',1.5,24,GOLD);tube(B,'M62 36C68 24 84 20 101 20C118 20 134 24 140 36',.8,24,GOLD);ornament(B,'M68 32C84 25 118 25 134 32',2.4);gem(B,101,25.5,2.8,c['gem'])
         for lo,hi,sd in((((126,24),(142,4),(166,2),(182,22)),((128,28),(148,20),(164,18),(180,28)),1),):strands(B,'#f4e6cc',lo,hi,900,seed=sd,j=2.4,w=.4,hl=.4)
         B.paint(lambda k:k.drawPath(P('M127 27C144 12 164 8 180 25'),pt('#a87a4a',.8,.5)))
     if e=='witch':
-        m=mask('M76 34C82 18 90 0 122 0C131 1 134 7 131 11C122 8 120 14 122 20L127 34C112 40 90 40 76 34Z');B.lay(m,14*np.sqrt(np.clip(1-((X-101-(30-Y).clip(0)*.35)/27)**2,0,1))+1.3*np.sin(Y*.75+X*.25+noise(3,12)*3),stoff('#0d6c78',4),'cloth',sh=.6)
-        m=mask('M50 40C62 26 140 26 152 40C138 50 122 38 101 37.500C80 38 64 50 50 40Z');B.lay(m,12+4*blur(m,1.8)+.6*noise(4,9,3),stoff('#0a5966',5),'cloth',sh=.75);tube(B,'M77 32.500C90 38 112 38 126 32.500',4.4,24,stoff(c['a'],3),'satin');gem(B,101,36,3,c['gem']);tube(B,'M50 40C64 50 80 38 101 37.500C122 38 138 50 152 40',.9,24,GOLD,sh=.3)
+        m=mask('M76 34C82 18 90 0 122 0C131 1 134 7 131 11C122 8 120 14 122 20L127 34C112 40 90 40 76 34Z');B.lay(m,14*np.sqrt(np.clip(1-((X-101-(30-Y).clip(0)*.35)/27)**2,0,1))+1.3*np.sin(Y*.75+X*.25+noise(3,12)*3),stoff(c.get('hut','#0d6c78'),4),'cloth',sh=.6)
+        m=mask('M50 40C62 26 140 26 152 40C138 50 122 38 101 37.500C80 38 64 50 50 40Z');B.lay(m,12+4*blur(m,1.8)+.6*noise(4,9,3),stoff(c.get('hut','#0a5966'),5),'cloth',sh=.75);tube(B,'M77 32.500C90 38 112 38 126 32.500',4.4,24,stoff(c['a'],3),'satin');gem(B,101,36,3,c['gem']);tube(B,'M50 40C64 50 80 38 101 37.500C122 38 138 50 152 40',.9,24,GOLD,sh=.3)
         for i,x in enumerate((84,90,112,118)):gem(B,x,34.800+(1 if i in(1,2) else 0),1.1,'#ffe9d8')
     if e=='fox':
         for s in(-1,1):
-            x=lambda v:100+s*v;strands(B,c['h'],[(x(5),24),(x(9),14),(x(15),4),(x(20),3)],[(x(22),33),(x(26),20),(x(25),8),(x(21),3)],700,seed=5+s,j=.7,hl=.6,w=.4,tip=.9);strands(B,'#fbe6d4',[(x(11),24),(x(13),17),(x(17),10),(x(19.500),5)],[(x(19),27),(x(21),18),(x(21.500),11),(x(20),5)],320,seed=8+s,under=False,j=1.2,hl=.6)
+            x=lambda v:100+s*v;strands(B,c['h'],[(x(5),24),(x(9),14),(x(15),4),(x(20),3)],[(x(22),33),(x(26),20),(x(25),8),(x(21),3)],700,seed=5+s,j=.7,hl=.6,w=.4,tip=.9);strands(B,c.get('innen','#fbe6d4'),[(x(11),24),(x(13),17),(x(17),10),(x(19.500),5)],[(x(19),27),(x(21),18),(x(21.500),11),(x(20),5)],320,seed=8+s,under=False,j=1.2,hl=.6)
         tube(B,arc,1.2,20,GOLD);gem(B,100,35.5,1.8,c['gem'])
     if e=='horns':
         for s in(-1,1):
@@ -523,7 +565,7 @@ def kopf(B,c):
         tube(B,arc,1.8,20,GOLD);gem(B,100,35.5,2.4,c['gem'])
     if e in('crown','sun'):
         d='M79 37C86 30.500 114 30.500 121 37L125 14L112.500 24L107 8L100 21L93 8L87.500 24L75 14Z' if e=='crown' else 'M79 38C86 31 114 31 121 38L132 25L117 26L121 9L109 21L107 5L100 17L93 5L91 21L79 9L83 26L68 25Z'
-        m=mask(d);B.lay(m,14*np.sqrt(np.clip(1-((X-100)/34)**2,0,1))+2.4*blur(m,.7)+.12*noise(3,1.5),GOLD,'metal',sh=.65,sm=.3);tube(B,'M79 37C86 30.500 114 30.500 121 37',2.6,24,GOLD);gem(B,100,28,3.2,c['gem'])
+        m=mask(d);B.lay(m,14*np.sqrt(np.clip(1-((X-100)/34)**2,0,1))+2.4*blur(m,.7)+.12*noise(3,1.5),g,'metal',sh=.65,sm=.3);tube(B,'M79 37C86 30.500 114 30.500 121 37',2.6,24,g);gem(B,100,28,3.2,c['gem'])
         for v,y in((-9,29.5),(9,29.5),(-16,32),(16,32)):gem(B,100+v,y,1.4,'#fff3e2' if e=='crown' else '#ff5a3c')
         if e=='crown':
             for v,y in((-25,14),(-7,8),(7,8),(25,14)):gem(B,100+v,y,1.7,'#fff6ea')
@@ -551,9 +593,18 @@ dict(id='kitsa',s='#e8b48f',h='#d2581e',a='#fbf0e0',b='#b8222e',eye='#d08a18',ha
 dict(id='ignara',s='#c08058',h='#a81420',brow='#4a1014',a='#5a1622',b='#33161e',eye='#e08a18',hair='wave',top='armor',bot='plates',ex='horns',prop='sword',gem='#ff5a1f',wing='drache',cuff='m',_m=[.34,.05,.07],lip='#a01c28',shadow='#5a1410'),
 dict(id='seluna',s='#dcb8a8',h='#e4e6f4',brow='#8a8ca4',a='#4a60b8',b='#93a6ea',eye='#6a86e0',hair='long',top='halter',bot='gown',ex='moon',prop='staff',gem='#8aa8ff',orb='#a8bcff',gold=0,cuff='m',lip='#b85a74',shadow='#3a4490'),
 dict(id='thalassa',s='#653a26',h='#0b4f60',brow='#10242a',a='#14aaa4',b='#0a7a88',eye='#1cc0b8',hair='curly',top='armor',bot='gown',ex='crown',prop='trident',gem='#3ff0e0',cuff='m',_m=[.05,.42,.42],lip='#8a2e40',shadow='#0f7a80'),
-dict(id='solenne',s='#935634',h='#f2dc94',brow='#8a6a30',a='#fff4dc',b='#f5a622',eye='#e0a020',hair='long',top='halter',bot='gown',ex='sun',prop='staff',gem='#ff7a2a',orb='#ffd24a',wing='engel',cuff='m',lip='#b04438',shadow='#b8781c')]
+dict(id='solenne',s='#935634',h='#f2dc94',brow='#8a6a30',a='#fff4dc',b='#f5a622',eye='#e0a020',hair='long',top='halter',bot='gown',ex='sun',prop='staff',gem='#ff7a2a',orb='#ffd24a',wing='engel',cuff='m',lip='#b04438',shadow='#b8781c'),
+dict(id='nala',s='#a4683f',h='#20140f',a='#1f9fb0',b='#d9c08c',eye='#7a4a20',hair='braid',top='tie',bot='shorts',ex='band',prop='angel',gem='#2fd0d8',cuff='l',lip='#a04848'),
+dict(id='pia',s='#f0c3a2',h='#b8501e',a='#6f9f3c',b='#f6d9e0',eye='#5a8a3a',hair='bob',top='wrap',bot='sarong',ex='kranz',prop='blume',gem='#ffb02e',freckles=1,cuff='l',lip='#c8606a'),
+dict(id='brynja',s='#e6b796',h='#a83c1c',brow='#6a2a14',a='#7a5a3c',b='#4a3020',eye='#4a9a8a',hair='wave',top='armor',bot='skirt',ex='band',prop='axt',gem='#ff9a2a',cuff='l',_m=[.50,.30,.14],lip='#b04a4a',freckles=1),
+dict(id='leyla',s='#c08458',h='#2c1812',a='#54288c',b='#7e48c4',eye='#8a5ad0',hair='long',top='corset',bot='gown',ex='chain',prop='buch',gem='#c07aff',orb='#c79aff',cuff='m',lip='#a83a56',shadow='#4a2a80'),
+dict(id='felina',s='#b67850',h='#18141c',a='#c81e4a',b='#1e1a26',eye='#8ad02a',hair='pony',top='halter',bot='shorts',ex='fox',prop='dagger',gem='#ff3a6a',cuff='m',led=1,tip='#3a3040',innen='#e8a0a8',lip='#b02848',shadow='#3a1a2a'),
+dict(id='morana',hut='#3c1c58',s='#e2c6c0',h='#7a3cb4',brow='#3a2050',a='#1c1424',b='#33204a',eye='#c03a6a',hair='wave',top='corset',bot='gown',ex='witch',prop='sense',gem='#b04aff',gold=0,cuff='m',lip='#7a1c4a',shadow='#4a1a5a'),
+dict(id='eira',s='#eccfc4',h='#b4dcf2',brow='#7a98ac',a='#5ab4e0',b='#c4e8f8',eye='#3aa0e0',hair='braid',top='halter',bot='gown',ex='crown',prop='staff',gem='#7ad8ff',orb='#a0ecff',gold=0,cuff='m',lip='#b86a80',shadow='#4a84b0'),
+dict(id='raiya',s='#8a5234',h='#ecd23c',brow='#5a4214',a='#2a4ab0',b='#1c2c6a',eye='#ffc81e',hair='bob',top='armor',bot='plates',ex='horns',prop='trident',gem='#ffe03a',cuff='m',_m=[.10,.19,.58],lip='#983a3c',coat='#2438a0'),
+dict(id='vespera',s='#6e4230',h='#4a2082',brow='#22143a',a='#1c1430',b='#38217a',eye='#d05aff',hair='long',top='halter',bot='gown',ex='moon',prop='staff',gem='#c45aff',orb='#c45aff',wing='engel',wc='#4a3480',cuff='m',lip='#8a2460',shadow='#5a2a9a')]
 FY=[0,108,127,146,166,178,196,214,236,262,292]
-FF=[1,1,1.055,1.02,1.03,1.05,1.12,1.175,1.17,1.13,1.09]
+FF=[1,1.02,1.165,1.075,1.03,1.05,1.12,1.175,1.17,1.13,1.09]
 def kurven(B):
     """Körper samt Kleidung zeilenweise verbreitern: hier den Körperbau einstellen"""
     from scipy.ndimage import map_coordinates as mc
@@ -572,7 +623,15 @@ def render(i,ziel,k):
     kopfraum(1);ohr(B,c,c['ex']=='elf');gesicht(B,c,np.random.default_rng(n));vorne(B,c,n);kopfraum(0);schmuck(B,c,bh);kopfraum(1)
     if c['ex']=='elf':ohr(B,c,True)
     kopf(B,c);B.save(f'{ziel}/{c["id"]}.webp')
+def blinzeln(i,ziel,k):
+    """durchsichtiges Bild nur mit geschlossenen Lidern, liegt über der Figur"""
+    init(k);c=dict(F[i]);n=c['_n']=100+i*37;c['_skin']=skincol(c,n);c['zu']=1;B=Bild();kopfraum(1);c['_skin']=skincol(c,n) if 0 else c['_skin'];gesicht(B,c,np.random.default_rng(n))
+    m=np.zeros_like(X)
+    for s in(-1,1):d=((X-100-s*9.3)/7.6)**2+((Y-49.5)/4.9)**2;m=np.maximum(m,np.clip((1-d)*3.2,0,1))
+    B.a=B.a*m;B.c=B.c*m[...,None];B.save(f'{ziel}/{c["id"]}-zu.webp')
 if __name__=='__main__':
     from multiprocessing import Pool
+    fn=render
+    if sys.argv[1]=='blinzeln':fn=blinzeln;sys.argv.pop(1)
     z,k,*w=sys.argv[1:];os.makedirs(z,exist_ok=True);ids=[i for i,c in enumerate(F) if not w or c['id'] in w]
-    with Pool(min(len(ids),os.cpu_count())) as p:p.starmap(render,[(i,z,float(k)) for i in ids],1)
+    with Pool(min(len(ids),os.cpu_count())) as p:p.starmap(fn,[(i,z,float(k)) for i in ids],1)
