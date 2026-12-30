@@ -305,7 +305,29 @@ def vorne(B,c,seed):
         strands(B,h,[(px,25.500),(100+s*9,29),(100+s*17,40),(100+s*19,58)],[(px,20),(100+s*12,20),(100+s*21,34),(100+s*22,60)],260,amp=amp*.25,freq=1.3,seed=seed+sd+2,under=False,hl=.38)
     if t=='bob':strands(B,h,[(103,22),(96,28),(88,37),(83,43)],[(103,19),(112,26),(112,34),(104,41)],700,seed=seed+31,hl=.4,tip=.9)
 # ---------------------------------------------------------------- Kleidung
+def karo(col,seed,a=0.):
+    """Flanellkaro, a = Drehung"""
+    u=X*math.cos(a)+Y*math.sin(a);v=-X*math.sin(a)+Y*math.cos(a);st=lambda q,p,w,o:np.clip((w/2-abs(np.mod(q+o,p)-p/2))*3+.5,0,1)
+    b=stoff(col,seed);d=.5*(st(u,11,5,0)+st(v,11,5,3));h=.5*(st(u,11,.7,5.5)+st(v,11,.7,8.5));return b*(1-.72*d[...,None])+lin('#f2d9a8')*(.42*h)[...,None]
+def hemd(B,c,bm,bh):
+    dil=np.clip(blur(bm,.6)*2.6,0,1);n=c['_n'];col=c['a']
+    for s in(-1,1):
+        x=lambda v:100.5+s*v;d=f'M{x(12.5)} 85C{x(21)} 92 {x(32)} 95 {x(38)} 100L{x(39)} 122C{x(39)} 135 {x(35)} 146 {x(31)} 151C{x(29)} 161 {x(31)} 170 {x(33)} 180C{x(26)} 181 {x(18)} 178 {x(12)} 173C{x(8)} 166 {x(3)} 158 {x(-1.6)} 152L{x(-1.6)} 123C{x(3)} 112 {x(8.5)} 98 {x(12.5)} 85Z'
+        f=np.sin((s*(X-100.5)*.55-(Y-138)*.42)+noise(n+s,14,20)*2.6)*np.exp(-((Y-146)/20)**2)*.8+np.sin((X-100.5)*.5+noise(n+3,20)*3)*np.clip((Y-152)/14,0,1)*1.1+.35*noise(n+5,9,4)
+        B.lay(mask(d)*dil,bh+1.6+f,karo(col,n+s,.05*s),'cloth',sh=.6,sm=.4)
+        B.paint(lambda k:k.drawPath(P(f'M{x(12)} 88C{x(8)} 100 {x(3.5)} 112 {x(-.3)} 123'),pt('#f2d9a8',.55,.25)))
+    m=mask('M98.200 122H102.800V153H98.200Z');B.lay(m,bh+3+blur(m,.5),karo(col,n+9),'cloth',sh=.45)
+    B.paint(lambda k:[k.drawLine(q,124,q,152,pt('#f2d9a8',.6,.22)) for q in(98.9,102.1)])
+    for y in(127,135.5,144,151):gem(B,100.5,y,1,'#efe0c4')
+    for s in(-1,1):
+        x=lambda v:100.5+s*v;m=mask(f'M{x(10)} 82C{x(14)} 83 {x(20)} 88 {x(24)} 95L{x(13.5)} 107C{x(9.5)} 101 {x(8.5)} 92 {x(10)} 82Z');B.lay(m,30+2*blur(m,1.2),karo(col,n+4,.6*s),'cloth',sh=.6);B.paint(lambda k:k.drawPath(P(f'M{x(22.6)} 95L{x(13.700)} 105.200C{x(10.500)} 100 {x(9.700)} 92 {x(11)} 84'),pt('#f2d9a8',.55,.22)))
+        tube(B,f'M{x(21.5)} 179.200Q{x(16)} 177 {x(12)} 172.500',.9,24,stoff(hexc(col)**2.2*.5,3),'cloth',sh=.4)
+def aermel(B,c,s):
+    n=c['_n'];p=[(100.5-34.5*1,106),(57.5,126),(51,140)] if s<0 else [(135,106),(142.5,126),(146.5,140)]
+    m,h=limb(p,[10.3,9.5,8.6]);B.lay(weich(m,c),h+11+.7*np.sin(Y*.7+X*.3*s+noise(n,9)*3),karo(c['a'],n+6,.35*-s),'cloth',sh=.4,sm=.4)
+    e=p[-1];q=p[1];l=math.hypot(e[0]-q[0],e[1]-q[1]);dx,dy=(e[0]-q[0])/l,(e[1]-q[1])/l;m,h=limb([(e[0]-dx*2.5,e[1]-dy*2.5),(e[0]+dx*2.5,e[1]+dy*2.5)],[9.6,9.4]);t=(X-e[0])*dx+(Y-e[1])*dy;m=m*np.clip((3.6-abs(t))*K+.5,0,1);B.lay(m,h+13+.8*np.sqrt(np.clip(1-(t/3.8)**2,0,1)),karo(c['a'],n+7,.9*-s),'cloth',sh=.55)
 def oberteil(B,c,bm,bh):
+    if c['top']=='hemd':return hemd(B,c,bm,bh)
     t=c['top'];col=c['a'];g=GOLD if c.get('gold',1) else SILB
     dil=np.clip(blur(bm,.5)*2.4,0,1)
     cups='M65 122C69 116 77 113.500 85 112.500C92 112.500 98 116 100.500 121.500C103 116 109 112.500 116 112.500C124 113.500 132 116 136 122C137 131 135 139 131 146C121 149 111 149.500 100.500 148.500C90 149.500 80 149 70 146C66 139 64 131 65 122Z'
@@ -490,6 +512,7 @@ def arme(B,c,teil):
         a,b=(56,172),(64,185)
     else:
         m,h=limb([(135,106),(142.5,126),(149,149),(152.5,166),(154,180)],[9.2,8,6.1,6.2,4.2]);haut(B,weich(m,c),h+10,c,.25);a,b=(152.5,164),(153.7,175)
+    if c['top']=='hemd':aermel(B,c,-1 if teil=='l' else 1)
     if c.get('cuff'):
         m,h=limb([a,b],[7,5.6]);lo=c['_metal'] if c['top']=='armor' else (g if c['cuff']=='m' else holz('#6b3b26',3));B.lay(m,h+14+.5*np.sin((X*(b[0]-a[0])+Y*(b[1]-a[1]))*.16)+.1*noise(4,2),lo,'metal' if c['cuff']=='m' else 'leather',sh=.6)
         for q,r in((a,7.2),(b,5.8)):
@@ -580,7 +603,7 @@ def schmuck(B,c,bh):
         tube(B,'M92.500 88.500C96 92.500 105 92.500 108.500 88.500',2.2,16,g);gem(B,100.5,92,1.7,c['gem'])
 F=[
 dict(id='mira',s='#e3a47d',h='#7a3a20',a='#f2604d',b='#ffdf94',eye='#4f8a5a',hair='wave',top='tie',bot='sarong',ex='flower',prop='drink',gem='#ff6a57',freckles=1,cuff=''),
-dict(id='runa',s='#b97c56',h='#241a1c',a='#6b3a26',b='#3c5561',eye='#8a5a2a',hair='bun',top='corset',bot='shorts',ex='band',prop='hammer',gem='#ff8a2a',cuff='l',lip='#a04440'),
+dict(id='runa',s='#b97c56',h='#241a1c',a='#a8322a',b='#3c5561',eye='#8a5a2a',hair='bun',top='hemd',bot='shorts',ex='band',prop='hammer',gem='#ff8a2a',cuff='l',lip='#a04440'),
 dict(id='liv',s='#eab894',h='#d9a540',brow='#8a6428',a='#0b8f97',b='#0a5560',eye='#2f86b8',hair='pony',top='halter',bot='shorts',ex='',prop='trident',gem='#5fd6e0',cuff='m',lip='#c4606a'),
 dict(id='tamsin',s='#7d4a30',h='#1a1412',a='#5a8a36',b='#8a5a30',eye='#6b3f1c',hair='curly',top='wrap',bot='skirt',ex='',prop='bow',gem='#7ad04a',cuff='l',lip='#8a3434'),
 dict(id='zara',s='#cf946c',h='#4a1822',a='#f4e6d0',b='#8f1c2e',eye='#3f8a70',hair='wave',top='tie',bot='shorts',ex='pirate',prop='sword',gem='#e0263a',coat='#8f1c2e',cuff='l',lip='#b02c3c',nail='#a01c30'),
