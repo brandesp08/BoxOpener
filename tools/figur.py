@@ -155,16 +155,16 @@ def koerper():
     u=(X-cx)/w;m=np.clip((1-abs(u))*w*K+.5,0,1)*(Y>58)
     h=d*np.sqrt(np.clip(1-abs(u)**2.3,0,1));h=h*np.clip((240-Y)/14,0,1)
     m*=np.clip((236-Y)*K,0,1)
-    ma,ha=limb([(82.2,222),(80.5,252),(81,300)],[17.9,17.2,14.5]);mb,hb=limb([(119,222),(120.5,252),(119,300)],[17.9,17.2,14.5])
+    ma,ha=limb([(82.2,222),(80.5,252),(81,300)],[17.7,18.4,16.2]);mb,hb=limb([(119,222),(120.5,252),(119,300)],[17.7,18.4,16.2])
     h=np.maximum(h,np.maximum(ha,hb)*(Y>206));m=np.maximum(m,np.maximum(ma,mb)*(Y>221))
     h=blur(h,.9)
-    h+=blob(85.5,127,9.5,9,4.6)+blob(115.5,127,9.5,9,4.6)
+    h+=blob(85.5,127,9.8,9.2,5.4)+blob(115.5,127,9.8,9.2,5.4)
     h+=ridge([(97,97),(84,95.5),(70,99)],1.1,1.3)+ridge([(103.5,97),(117,95.5),(131,99)],1.1,1.3)+blob(100.3,97,2.2,2,-1.5)
     h+=ridge([(94.5,72),(98.5,95)],1.4,.9)+ridge([(106,72),(102,95)],1.4,.9)
-    h+=ridge([(101.5,146),(101.3,186)],1.3,-.75)+ridge([(91,150),(91.5,178),(95,196)],2.2,-.55)+ridge([(112,150),(111,178),(107,196)],2.2,-.55)
-    h+=blob(96,158,3.4,4,.35)+blob(107,158,3.4,4,.35)+blob(96,169,3.4,4,.35)+blob(107,169,3.4,4,.35)
-    h+=ridge([(76,186),(84,199),(94,208)],1.8,-.6)+ridge([(126,186),(118,199),(108,208)],1.8,-.6)
-    h+=blob(101.2,183,.95,1.7,-2.4)+blob(101.2,180.6,1.4,.8,.5)
+    h+=ridge([(101.5,146),(101.3,186)],1.6,-.42)+ridge([(91,150),(91.5,178),(95,196)],2.6,-.25)+ridge([(112,150),(111,178),(107,196)],2.6,-.25)
+    h+=blob(96,158,3.4,4,.12)+blob(107,158,3.4,4,.12)+blob(96,169,3.4,4,.12)+blob(107,169,3.4,4,.12)
+    h+=ridge([(76,186),(84,199),(94,208)],2.2,-.35)+ridge([(126,186),(118,199),(108,208)],2.2,-.35)
+    h+=blob(101,193,13,9,1.6)+blob(101.2,183,.95,1.7,-2.4)+blob(101.2,180.6,1.4,.8,.5)
     return m,h
 def skincol(c,seed):
     s=lin(c['s']);n=noise(seed,9,oct=4)[...,None];f=noise(seed+1,.9,oct=2)[...,None]
@@ -357,7 +357,7 @@ def unterteil(B,c,bm,bh):
         reg=np.clip((Y-(197+7*(1-((X-101)/33)**2)))*K,0,1)*np.clip((250-3*abs(X-101)/20-Y)*K,0,1)
         gap=ridge([(101,232),(101,252)],1.1,-6);B.lay(reg*dil,bh+1.3+gap+.8*noise(n,9,2.2,3)*np.clip((Y-205)/20,.2,1)+ridge([(101,206),(101,232)],.6,-.5),stoff(col,n,.3),'leather' if c.get('led') else 'cloth',sh=.6)
         for s in(-1,1):
-            tube(B,f'M{101+s*37} 246Q{101+s*18} 251 {101+s*3} 249',1.6,bh+3,stoff(hexc(col)**2.2*.6,2),'cloth',sh=.5)
+            tube(B,f'M{101+s*38.5} 246Q{101+s*18} 251 {101+s*3} 249',1.6,bh+3,stoff(hexc(col)**2.2*.6,2),'cloth',sh=.5)
             B.paint(lambda k:(k.drawPath(P(f'M{101+s*13} 207Q{101+s*18} 219 {101+s*32} 218'),pt('#000',.4,.5,bl=.2)),[k.drawLine(101+s*(13.5+i*2),208.500+i*1.200-0.01*i*i,101+s*(14.5+i*2),209.300+i*1.150,pt('#ffe9c0',.8,.22)) for i in range(9)]))
     else:
         rr=np.random.default_rng(n)
@@ -552,13 +552,22 @@ dict(id='ignara',s='#c08058',h='#a81420',brow='#4a1014',a='#5a1622',b='#33161e',
 dict(id='seluna',s='#dcb8a8',h='#e4e6f4',brow='#8a8ca4',a='#4a60b8',b='#93a6ea',eye='#6a86e0',hair='long',top='halter',bot='gown',ex='moon',prop='staff',gem='#8aa8ff',orb='#a8bcff',gold=0,cuff='m',lip='#b85a74',shadow='#3a4490'),
 dict(id='thalassa',s='#653a26',h='#0b4f60',brow='#10242a',a='#14aaa4',b='#0a7a88',eye='#1cc0b8',hair='curly',top='armor',bot='gown',ex='crown',prop='trident',gem='#3ff0e0',cuff='m',_m=[.05,.42,.42],lip='#8a2e40',shadow='#0f7a80'),
 dict(id='solenne',s='#935634',h='#f2dc94',brow='#8a6a30',a='#fff4dc',b='#f5a622',eye='#e0a020',hair='long',top='halter',bot='gown',ex='sun',prop='staff',gem='#ff7a2a',orb='#ffd24a',wing='engel',cuff='m',lip='#b04438',shadow='#b8781c')]
+FY=[0,108,127,146,166,178,196,214,236,262,292]
+FF=[1,1,1.055,1.02,1.03,1.05,1.12,1.175,1.17,1.13,1.09]
+def kurven(B):
+    """Körper samt Kleidung zeilenweise verbreitern: hier den Körperbau einstellen"""
+    from scipy.ndimage import map_coordinates as mc
+    f=PI(FY,FF)(np.clip(Y[:,:1],0,292));sx=((X-100.8)/f+100.8)*K-.5;yy=np.broadcast_to(np.arange(PH)[:,None],sx.shape)
+    q=lambda a:mc(a,[yy,sx],order=3,mode='nearest').astype(np.float32)
+    B.c=np.clip(np.dstack([q(B.c[...,i]) for i in range(3)]),0,None);B.a=np.clip(q(B.a),0,1);return B
+def drauf(B,C):
+    B.shadow(C.a,k=.4);B.c=B.c*(1-C.a[...,None])+C.c;B.a=C.a+B.a*(1-C.a)
 def render(i,ziel,k):
     init(k);c=dict(F[i]);n=c['_n']=100+i*37;c['_skin']=skincol(c,n);c['_metal']=np.array(c.get('_m',[.6,.6,.6]));B=Bild()
     hintergrund(B,c);kopfraum(1);hinten(B,c,n);kopfraum(0)
     if c.get('coat'):mantel(B,c)
-    bm,bh=koerper();c['_bm']=bm;ao=blob(100,82,11,7,.42)+blob(100.5,150,24,2.2,.16)+blob(101,206,30,3,.1);haut(B,bm,bh,c,.5,ao)
-    if c['prop']!='x':prop(B,c)
-    arme(B,c,'r');unterteil(B,c,bm,bh);oberteil(B,c,bm,bh);arme(B,c,'l');faust(B,c)
+    bm,bh=koerper();c['_bm']=bm;ao=blob(100,82,11,7,.42)+blob(100.5,150,24,2.2,.16)+blob(101,206,30,3,.1);D=Bild();haut(D,bm,bh,c,0,ao)
+    prop(B,c);arme(B,c,'r');unterteil(D,c,bm,bh);oberteil(D,c,bm,bh);arme(D,c,'l');drauf(B,kurven(D));faust(B,c)
     if c['top']=='armor':schulter(B,c)
     kopfraum(1);ohr(B,c,c['ex']=='elf');gesicht(B,c,np.random.default_rng(n));vorne(B,c,n);kopfraum(0);schmuck(B,c,bh);kopfraum(1)
     if c['ex']=='elf':ohr(B,c,True)
