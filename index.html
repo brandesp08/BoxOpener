@@ -2,9 +2,9 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BoxOpener</title>
-<meta name="claude:search" content="BoxOpener ist ein deutsches Idle-Tycoon-Spiel mit Boxen (Gacha, Lootbox, Clicker). Man öffnet drei verschiedene Truhen mit Spielgeld, sammelt 15 gezeichnete Fantasy-Heldinnen in sommerlicher Kleidung und lässt sie in ihren Inselbetrieben Münzen verdienen. Türkise Lagune, Korallenhimmel, gelbe Knöpfe.">
+<meta name="claude:search" content="BoxOpener ist ein deutsches Idle-Tycoon-Spiel mit Boxen (Gacha, Lootbox, Clicker). Man öffnet drei verschiedene Truhen mit Spielgeld, sammelt 15 gezeichnete Fantasy-Heldinnen in sommerlicher Kleidung und lässt sie in ihren Inselbetrieben Münzen verdienen. Unten wechselt eine Leiste zwischen Kisten und Charakteren. Türkise Lagune, Korallenhimmel, gelbe Knöpfe.">
 <meta name="apple-mobile-web-app-title" content="BoxOpener">
 <meta name="application-name" content="BoxOpener">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,14 +15,23 @@
 <style>
 :root{--ink:#073f47;--sea:#0b8f97;--deep:#075963;--sun:#ffd43b;--coral:#ff6b57;--foam:#e4f8f4}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;color-scheme:light;background:var(--deep);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;color-scheme:light;background:var(--deep);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 h1,h2,h3,.num{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.08;margin:0}
 button{font:800 16px/1.2 Nunito,sans-serif;color:var(--ink);border:0;border-radius:12px;min-height:44px;padding:8px 14px;cursor:pointer;background:var(--sun);box-shadow:0 4px 0 #cf9d10;touch-action:manipulation}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #cf9d10}
 button:disabled{background:#cfe3e1;color:#476a6d;box-shadow:0 4px 0 #a9c5c3;cursor:not-allowed}
 :focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
-.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
-#hud{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff}
+.in{max-width:1240px;width:100%;margin-inline:auto;padding-left:max(16px,3vw,env(safe-area-inset-left,0px));padding-right:max(16px,3vw,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+#stage{flex:1 0 auto;display:grid;align-items:end}main{flex:1 0 auto}
+#nav{position:fixed;inset:auto 0 0;z-index:6;background:var(--ink);border-top:3px solid #17606a;padding-bottom:env(safe-area-inset-bottom,0px)}
+#nav .in{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:640px;padding-block:7px}
+#nav button{display:flex;align-items:center;justify-content:center;gap:10px;height:59px;padding:4px 8px;font-size:17px;background:none;box-shadow:none;color:#fff;transform:none}
+#nav [aria-current=page]{background:var(--sun);color:var(--ink)}
+#nav button>span:first-child{width:46px;height:46px;flex:none;border-radius:12px;overflow:hidden;display:grid;align-items:center}
+#nav svg{display:block;width:100%}#navFig{background:#ff9d7c}
+#nav :focus-visible{outline-offset:-4px;box-shadow:none}
+#hud{position:sticky;top:0;padding-top:env(safe-area-inset-top,0px);z-index:5;background:var(--ink);color:#fff}
 #hud .in{display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;padding-block:9px}
 #gold{font-size:28px;margin-right:auto;color:var(--sun);font-variant-numeric:tabular-nums}
 .coin{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:radial-gradient(circle at 50% 50%,#ffe98a 0 38%,#e8a90f 40% 52%,#ffd43b 54%);vertical-align:-.06em;margin-right:.22em}
@@ -79,10 +88,10 @@ dialog::backdrop{background:#04333be0}
 @keyframes in{from{transform:scale(.4) rotate(-8deg);opacity:0}}
 .act{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 textarea{width:100%;height:110px;font:16px monospace;padding:10px;border:2px solid var(--sea);border-radius:12px;margin:12px 0}
-#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border:2px solid var(--sun);padding:11px 18px;border-radius:14px;z-index:9;width:max-content;max-width:92vw}
+#msg{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border:2px solid var(--sun);padding:11px 18px;border-radius:14px;z-index:9;width:max-content;max-width:92vw}
 #msg:empty{display:none}
 @media(max-width:640px){
-#stage .in{grid-template-columns:minmax(0,1fr);gap:0}#tap{height:370px}
+#stage .in{grid-template-columns:minmax(0,1fr);gap:0}#tap{height:min(370px,42dvh);min-height:250px}
 #stage{background:#f7d08c}#stage>svg{height:410px}#boxes{padding-top:0}.box>svg{grid-row:auto}.buy{grid-column:1/-1}.box{grid-template-columns:92px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.pop{display:none}}
 button .coin{box-shadow:0 0 0 2px #8a5a08;margin-right:.35em}
@@ -105,8 +114,9 @@ button .coin{box-shadow:0 0 0 2px #8a5a08;margin-right:.35em}
 </svg>
 <div class="in"><button id="tap" aria-label="Mitarbeiten und Münzen verdienen"><span id="fig"></span><span id="sign"></span></button><div id="boxes"></div></div>
 </section>
-<main><div class="in"><div class="head"><h2 id="count">Deine Betriebe</h2><div class="seg" id="seg" role="group" aria-label="Stufen pro Kauf"><button data-n="1">1 Stufe</button><button data-n="10">10</button><button data-n="0">Max</button></div></div><div id="list"></div></div></main>
+<main id="chars" hidden><div class="in"><div class="head"><h2 id="count">Charaktere</h2><div class="seg" id="seg" role="group" aria-label="Stufen pro Kauf"><button data-n="1">1 Stufe</button><button data-n="10">10</button><button data-n="0">Max</button></div></div><div id="list"></div></div></main>
 <footer><div class="in"><p>Nur Spielgeld, kein Echtgeld. Alle Heldinnen sind erwachsen. Der Spielstand liegt in diesem Browser; Heldinnen arbeiten bis zu 8 Stunden weiter, wenn du weg bist.</p><button class="calm" id="saveBtn">Spielstand sichern</button></div></footer>
+<nav id="nav" aria-label="Bereiche"><div class="in"><button data-tab="kisten"><span id="navBox" aria-hidden="true"></span>Kisten</button><button data-tab="chars"><span id="navFig" aria-hidden="true"></span>Charaktere</button></div></nav>
 <dialog id="open"><div class="dlg" id="openIn"></div></dialog>
 <dialog id="save"><div class="dlg"><h2>Spielstand</h2><p>Kopiere den Code als Sicherung oder füge einen alten Code ein.</p><textarea id="code" aria-label="Spielstand-Code"></textarea><div class="act"><button id="copy">Kopieren</button><button id="load">Code laden</button><button class="calm" id="reset">Neu anfangen</button><button class="calm" id="close">Schließen</button></div></div></dialog>
 <div id="msg" role="status"></div>
@@ -199,7 +209,8 @@ function girl(c){
 function chest(i){const [a,b,m]=BOXES[i].c;return `<svg viewBox="0 0 140 112" aria-hidden="true"><ellipse cx="70" cy="103" rx="62" ry="8" fill="#073f4730"/><path d="M14 50H126V94Q126 100 120 100H20Q14 100 14 94Z" fill="${a}"/><path d="M96 50H126V94Q126 100 120 100H96Z" fill="${b}"/><path d="M14 78H126M14 64H126" stroke="${b}" stroke-width="2.500"/><path d="M10 52C10 22 28 12 44 12H96C112 12 130 22 130 52Z" fill="${a}"/><path d="M96 12C112 12 130 22 130 52H98C100 34 100 22 96 12Z" fill="${b}"/><path d="M24 26Q32 18 48 18H80" stroke="#fff8" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M30 14L34 14V100H24V20ZM108 14L116 20V100H106Z" fill="${m}"/><path d="M8 47H132V56H8Z" fill="${m}"/>${i===2?`<g transform="translate(70 52)">${[...Array(12)].map((_,j)=>`<path d="M-4 -15L0 -27L4 -15Z" fill="${m}" transform="rotate(${j*30})"/>`).join('')}</g>`:''}<circle cx="70" cy="54" r="16" fill="${m}"/>${i===1?'<circle cx="70" cy="54" r="10" fill="#fff"/><circle cx="74" cy="58" r="8" fill="#ffb7a1" opacity=".5"/><circle cx="66" cy="50" r="3" fill="#fff"/>':`<circle cx="70" cy="51" r="4.500" fill="${b}"/><path d="M67.500 52H72.500L74 63H66Z" fill="${b}"/>`}</svg>`}
 /* ---------- Spielstand & Wirtschaft ---------- */
 const KEY='lagune-heldinnen-1',fresh=()=>({gold:100,own:{mira:{l:1,d:0}},opened:[0,0,0],star:'mira',at:Date.now()});
-let S=fresh(),mode=1,busy=false;
+let S=fresh(),mode=1,busy=false,tab='kisten';
+const go=t=>{tab=t==='chars'?t:'kisten';$('stage').hidden=tab==='chars';$('chars').hidden=tab!=='chars';document.querySelectorAll('#nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)};
 const clean=o=>{const f=fresh(),num=(v,d)=>Number.isFinite(+v)&&+v>=0?+v:d;if(!o||typeof o!=='object'||!o.own)return f;f.gold=num(o.gold,0);f.at=num(o.at,Date.now());
  for(const c of H){const q=o.own[c.id];if(q)f.own[c.id]={l:Math.max(1,Math.floor(num(q.l,1))),d:Math.floor(num(q.d,0))}}
  f.opened=BOXES.map((_,i)=>Math.floor(num(o.opened?.[i],0)));if(f.own[o.star])f.star=o.star;return f};
@@ -217,11 +228,12 @@ const store=()=>{S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))
 /* ---------- Anzeige ---------- */
 const odds=b=>`<div class="odds">${b.odds.map((o,r)=>o?`<i style="width:${o}%;background:${RAR[r][1]}"></i>`:'').join('')}</div><div class="ol">${b.odds.map((o,r)=>o?`<span><i style="background:${RAR[r][1]}"></i>${RAR[r][0]} ${o} %</span>`:'').join('')}</div>`;
 function draw(){
- const st=H.find(c=>c.id===S.star);$('fig').innerHTML=girl(st);$('fig').style.cssText='display:block;height:100%';
+ const st=H.find(c=>c.id===S.star);$('fig').innerHTML=girl(st);face(st);$('fig').style.cssText='display:block;height:100%';
  $('list').innerHTML=H.map(c=>{const o=S.own[c.id],R=RAR[c.r],rar=`<p class="rar"><i style="background:${R[1]}"></i>${R[0]}${o?.d?`, ${o.d}× verstärkt`:''}</p>`;
  return o?`<article class="card" data-id="${c.id}"><button class="pic" style="background:${R[1]}" aria-label="${c.n} auf die Bühne stellen">${girl(c)}</button><div class="info"><h3>${c.n}</h3>${rar}<p>${c.t}, ${c.w}</p><span class="num" data-k="inc"></span><p data-k="lv"></p><div class="bar"><i></i></div><button data-k="up"></button></div></article>`
  :`<article class="card locked"><div class="pic">${girl(c)}</div><div class="info"><h3>Noch nicht gefunden</h3>${rar}<p>${c.w}</p><p style="margin-top:auto">Steckt in: ${BOXES.filter(b=>b.odds[c.r]).map(b=>b.n).join(', ')}</p></div></article>`}).join('');
- $('count').textContent=`Deine Betriebe: ${Object.keys(S.own).length} von ${H.length}`;tick()}
+ $('count').textContent=`Charaktere: ${Object.keys(S.own).length} von ${H.length}`;tick()}
+const face=c=>$('navFig').innerHTML=girl(c).replace('viewBox="0 -6 200 292"','viewBox="50 8 100 100"');
 const set=(e,h)=>{if(e._h!==h){e._h=h;e.innerHTML=h}};
 function tick(){
  set($('gold'),coin+fmt(Math.floor(S.gold)));set($('rate'),'+'+fmt(total())+' pro Sekunde');
@@ -244,11 +256,12 @@ function open(i,n){
   if(got.some(g=>g[1])&&best.r>=H.find(c=>c.id===S.star).r)S.star=best.id;draw();store();$('done').focus()};
  const t=setTimeout(show,1300);$('openIn').querySelector('.shut').onclick=show;$('open').oncancel=e=>{if(!done){e.preventDefault();show()}}}
 /* ---------- Bedienung ---------- */
+$('navBox').innerHTML=chest(0);
 $('boxes').innerHTML=BOXES.map((b,i)=>`<article class="box">${chest(i)}<div><h2>${b.n}</h2>${odds(b)}</div><div class="buy"><button data-buy="${i}" data-n="1"></button><button data-buy="${i}" data-n="5"></button></div></article>`).join('');
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.buy)open(+b.dataset.buy,+b.dataset.n);else if(b.id==='done')$('open').close();
+ if(b.dataset.tab)go(b.dataset.tab);else if(b.dataset.buy)open(+b.dataset.buy,+b.dataset.n);else if(b.id==='done')$('open').close();
  else if(b.dataset.k==='up'){const c=H.find(x=>x.id===b.closest('.card').dataset.id),[n,p]=plan(c);if(S.gold>=p){const o=S.own[c.id],m0=mult(o.l);S.gold-=p;o.l+=n;if(mult(o.l)>m0)say(`${c.w}: Verdienst verdoppelt!`);store();tick()}}
- else if(b.classList.contains('pic')){S.star=b.closest('.card').dataset.id;const c=H.find(x=>x.id===S.star);$('fig').innerHTML=girl(c);store();tick();say(`${c.n} steht jetzt auf der Bühne.`)}
+ else if(b.classList.contains('pic')){S.star=b.closest('.card').dataset.id;const c=H.find(x=>x.id===S.star);$('fig').innerHTML=girl(c);face(c);store();tick();say(`${c.n} steht jetzt auf der Bühne.`)}
  else if(b.parentNode.id==='seg'){mode=+b.dataset.n;tick()}});
 $('tap').onclick=e=>{const v=tapVal();S.gold+=v;tick();const t=$('tap'),r=t.getBoundingClientRect(),p=document.createElement('span');p.className='pop';p.textContent='+'+fmt(v);p.style.left=(e.clientX?e.clientX-r.left-20:r.width/2)+'px';p.style.top=(e.clientY?e.clientY-r.top-30:r.height/2)+'px';t.append(p);setTimeout(()=>p.remove(),900);t.classList.remove('hit');void t.offsetWidth;t.classList.add('hit')};
 let sure=false;const calm=()=>{sure=false;$('reset').textContent='Neu anfangen'};
@@ -259,9 +272,9 @@ $('load').onclick=()=>{try{const o=JSON.parse(atob($('code').value.trim()));if(!
 $('reset').onclick=()=>{if(!sure){sure=true;$('reset').textContent='Wirklich alles löschen?';return}S=fresh();draw();store();$('save').close()};
 /* ---------- Start ---------- */
 function start(d){let o=d?.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
- S=clean(o);if(d?.mode!=null)mode=d.mode;let last=Date.now();const catchUp=()=>{const now=Date.now(),s=Math.min(28800,Math.max(0,(now-last)/1e3)),g=total()*s;last=now;S.gold+=g;if(s>60)say(`Willkommen zurück! Verdient: ${fmt(g)} Münzen`);tick()};
+ S=clean(o);if(d?.mode!=null)mode=d.mode;go(d?.tab);let last=Date.now();const catchUp=()=>{const now=Date.now(),s=Math.min(28800,Math.max(0,(now-last)/1e3)),g=total()*s;last=now;S.gold+=g;if(s>60)say(`Willkommen zurück! Verdient: ${fmt(g)} Münzen`);tick()};
  last=S.at;draw();catchUp();setInterval(catchUp,200);setInterval(store,5000);addEventListener('pagehide',store)}
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({S:{...S,at:Date.now()},mode}));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S:{...S,at:Date.now()},mode,tab}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
 </script>
