@@ -6,6 +6,7 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter as gf,shift,maximum_filter
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from figur import F
+import haar
 K=6;W,Hh=200,292;P=skia.Path
 def col(h,a=1.):
     if len(h)==4:h='#'+''.join(q*2 for q in h[1:])
@@ -68,28 +69,16 @@ def welle(pts,amp,n,ph=0.,t0=.15):
         x,y=bz(pts,t);a=bz(pts,max(0,t-.01));b=bz(pts,min(1,t+.01));dx,dy=b[0]-a[0],b[1]-a[1];l=math.hypot(dx,dy) or 1;v=amp*math.sin(ph+t*n*math.tau)*min(1,max(0,(t-t0)/.25));return x-dy/l*v,y+dx/l*v
     return f
 def strang(f,w,n,t0=.2,gl=None,seed=1,sp0=.55,cs=None,dunkel=0.):
-    f=fl(f);z=random.Random(seed);br=lambda t:w*(sp0+(1-sp0)*min(1,t/t0) if t<t0 else ((1-t)/(1-t0))**.55);p=band(f,br,46);x0,y0=f(0);x1,y1=f(1);H=C['H'];cs=cs or(H[1],H[2],H[3])
+    f=fl(f);H=C['H'];cs=cs or(H[1],H[2],H[3])
     if dunkel:cs=[mix(c,H[5],dunkel) for c in cs]
-    k.drawPath(p,pt(H[6],.3,bl=1.2));k.drawPath(p,pt('#fff',sh=lg(x0,y0,x1,y1,*cs)));k.save();k.clipPath(p,True)
-    def neben(o,d):
-        def g(t):x,y=f(t);a=f(max(0,t-.02));b=f(min(1,t+.02));dx,dy=b[0]-a[0],b[1]-a[1];l=math.hypot(dx,dy) or 1;v=(o+d*t)*br(t);return x-dy/l*v,y+dx/l*v
-        return g
-    for i in range(n):
-        o=z.uniform(-1,1);d=z.uniform(-.3,.3);u=z.uniform(.05,.17)*w;hell=z.random()+o*.35;a,b=sorted((z.uniform(0,.5),z.uniform(.5,1)));g=band(neben(o,d),lambda t:u*max(0,1-abs((t-(a+b)/2)/((b-a)/2+.05)))**.6+.01,26)
-        k.drawPath(g,pt(H[7] if hell>.97 else H[0] if hell>.6 else H[4] if hell>.25 else H[5],(.34 if hell>.97 else .45)*(1-dunkel*.6)))
-    k.drawPath(band(neben(-.75,0),lambda t:br(t)*.5),pt(H[5],.34,bl=.8))
-    if gl:
-        N=max(5,int(w*3.2))
-        for i in range(N):
-            o=.85-1.7*i/(N-1);g=neben(o,0);a=gl[0]+z.uniform(-.025,.025);b=gl[1]+z.uniform(-.03,.03);pp=P();q=[g(a+(b-a)*u/5) for u in range(6)];pp.moveTo(*q[0]);[pp.lineTo(*v) for v in q[1:]];k.drawPath(pp,pt(H[7],.62-.25*max(0,-o),z.uniform(.12,.34)*min(1,w/3),.09))
-    k.restore();k.drawPath(p,pt(H[6],.92,.24))
+    haar.strang(k,f,lambda t:w*(sp0+(1-sp0)*min(1,t/t0) if t<t0 else ((1-t)/(1-t0))**.55),w,H,cs,gl,seed,.7 if dunkel else 1,dunkel)
 def zopf(pts,N,w,schm=(.1,.95)):
     H=C['H'];f=fl(pts)
     for i in range(N):
         t=i/N;X_,Y_=f(t);a,b=f(min(1,t+.03));an=math.degrees(math.atan2(b-Y_,a-X_))-90;q=w*(1-.4*t);d=1 if i%2 else -1;k.save();k.translate(X_,Y_);k.rotate(an);k.translate(d*q*.42,0);k.scale(1.12,1.5)
         p=path(f'M{-d*q*.75} {-q*.9}C{d*q*.5} {-q*1.1} {d*q*1.25} {q*.1} {d*q*.75} {q*1.25}C{-d*q*.1} {q*1.5} {-d*q*.9} {q*.5} {-d*q*.75} {-q*.9}Z');k.drawPath(p,pt('#fff',sh=lg(-d*q,-q,d*q,q,H[0],H[2],H[4])));k.save();k.clipPath(p,True)
-        for u in range(11):linie(f'M{-d*q*(.9-u*.13)} {-q}C{d*q*(.1+u*.1)} {-q*.6} {d*q*(.6+u*.06)} {q*.3} {d*q*(.2+u*.07)} {q*1.4}',H[7] if u in(3,4) else H[5] if u%2 else H[0],.035*w,.6)
-        k.restore();k.drawPath(p,pt(H[6],.95,.2));k.restore()
+        for u in range(44):v=(u*.618%1)*10;linie(f'M{-d*q*(.9-v*.13)} {-q}C{d*q*(.1+v*.1)} {-q*.6} {d*q*(.6+v*.06)} {q*.3} {d*q*(.2+v*.07)} {q*1.4}',H[7] if 2.6<v<4.2 else H[(5,0,2,4)[u%4]],(.012+.012*(u%3))*w,.5)
+        k.restore();k.drawPath(p,pt(H[6],.5,.14));k.restore()
     X_,Y_=f(1)
     for u in range(7):strang([(X_,Y_-2),(X_+(u-3)*w*.32,Y_+w*2),(X_+(u-3)*w*.2,Y_+w*4.4)],w*.32,6,.3,seed=u)
     for t in schm:a,b=f(t);metall(f'M{a-w*.9} {b}Q{a} {b+w*.4} {a+w*.9} {b}',w*.42);stein(a,b+w*.15,w*.24)
@@ -462,13 +451,7 @@ def haar_vorn():
     else:
         for s in(1,-1):x=lambda v:100+s*v;strang([(x(14),26),(x(21),46),(x(17),66),(x(20),92)],1.5,12,.22,seed=50+s);strang([(x(14),24),(x(23),42),(x(18),58),(x(21),76)],1.9,12,.22,seed=52+s)
     if t=='braid':zopf([(82,62),(66,86),(74,120),(68,152),(73,176)],25,4.6,(.12,.93))
-    kap=path('M78 52C72 22 86 7 101 7C117 7 128 22 122 52C121 42 118 33 113 28C105 23 95 23 88 28C82 34 79 42 78 52Z');k.drawPath(kap,pt('#fff',sh=lg(100,7,100,52,H[0],H[1],H[2])));k.save();k.clipPath(kap,True);z=random.Random(6)
-    sx=0 if C['pony_'] else -5
-    for i in range(170):
-        f=i/169*2-1+z.uniform(-.01,.01);q=[(100+sx+f*3.5,7.5),(100+f*21,10),(100+f*26,28),(100+f*21,54)];h_=z.random();u=z.uniform(.1,.16);k.drawPath(band(q,lambda t:u+.35*math.sin(math.pi*t)*h_*.6,14),pt(H[7] if h_>.85 else H[4] if h_<.4 else H[0],.42))
-    weich('M112 8C126 18 128 36 122 54L113 30Z',H[5],.4,2)
-    for i in range(40):f=i/39*2-1;q=[(100+f*23,17.5+f*f*9),(100+f*24.4,20.5+f*f*10+z.uniform(0,2))];k.drawLine(*q[0],*q[1],pt(H[7],.5*(1-max(0,f)*.6),z.uniform(.15,.5)))
-    k.restore();k.drawPath(kap,pt(H[6],.95,.25))
+    kap=path('M78 52C72 22 86 7 101 7C117 7 128 22 122 52C121 42 118 33 113 28C105 23 95 23 88 28C82 34 79 42 78 52Z');haar.kappe(k,kap,H,0 if C['pony_'] else -5);z=random.Random(6)
     if C['pony_']:
         L=[([(96,9),(82,14),(76,34),(80,50),(76,63)],3.6),([(104,9),(118,14),(124,34),(120,50),(124,63)],3.6),([(97,9),(86,15),(80,32),(85,45),(81,55)],3.2),([(103,9),(114,15),(120,32),(115,45),(119,55)],3.2),([(98,9),(89,17),(85,32),(90,42),(87,50)],3),([(102,9),(111,17),(115,32),(110,42),(113,50)],3),([(99,9),(94,19),(90,31),(96,40),(93,47)],2.8),([(101,9),(107,19),(110,31),(104,40),(107,46.5)],2.8),([(100,9),(100,20),(98,32),(102,39),(99.5,45.5)],2.7)]
     else:

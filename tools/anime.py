@@ -1,6 +1,7 @@
 """Astra im Anime-Look: python3 tools/anime.py img
 Erzeugt astra.webp, astra-zu.webp (Blinzeln), vier Gesichts-Auflagen und zwei Outfits."""
 import skia,math,random,sys,os
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import haar
 V=os.environ.get('VARIANTE','')
 if not V:
     import subprocess,tempfile,numpy as np
@@ -106,18 +107,7 @@ def mix(a,b,t):return '#'+''.join(f'{int(int(a[i:i+2],16)*(1-t)+int(b[i:i+2],16)
 def ranke(x,y,s,q,c,w=.35):
     linie(f'M{x} {y}C{x+s*3*q} {y-3*q} {x+s*7*q} {y-3*q} {x+s*7.5*q} {y+.2*q}C{x+s*7.7*q} {y+2.4*q} {x+s*5*q} {y+2.6*q} {x+s*5*q} {y+.8*q}',c,w);linie(f'M{x+s*2.4*q} {y-1.8*q}C{x+s*2*q} {y-4.6*q} {x+s*4.6*q} {y-5.6*q} {x+s*5.2*q} {y-4*q}',c,w);k.drawCircle(x+s*5.2*q,y+1*q,w*1.3,pt(c));k.drawCircle(x+s*5*q,y-3.8*q,w*1.2,pt(c))
 def strang(pts,w,n,t0,c1,c2,c3,gl=None,lw=.2,ink='#7a2354',seed=1,sp0=.55):
-    # Haarstrang aus vielen feinen Strähnen: Grundform, dann Fasern in wechselnden Tönen
-    z=random.Random(seed);br=lambda t:w*(sp0+(1-sp0)*min(1,t/t0) if t<t0 else ((1-t)/(1-t0))**.55);p=band(pts,br,44);x0,y0=pts[0];x1,y1=pts[-1]
-    k.drawPath(p,pt('#5a1a50',.28,bl=1.2));k.drawPath(p,pt('#fff',sh=lg(x0,y0,x1,y1,c1,c2,c3)));k.save();k.clipPath(p,True)
-    for i in range(n):
-        o=z.uniform(-1,1);d=z.uniform(-.35,.35);f=z.uniform(.05,.17)*w;hell=z.random()+(-o)*.35
-        q=[(x+(o+d*j/(len(pts)-1))*w*.95,y) for j,(x,y) in enumerate(pts)];a,b=sorted((z.uniform(0,.5),z.uniform(.5,1)));g=band(q,lambda t:f*max(0,1-abs((t-(a+b)/2)/((b-a)/2+.05)))**.6+.01,30)
-        k.drawPath(g,pt('#ffb4cf' if hell>.95 else '#f58fb4' if hell>.6 else '#b23a7c' if hell>.25 else '#7c2a78',.32 if hell>.95 else .42))
-    k.drawPath(band([(x+w*.8,y) for x,y in pts],lambda t:br(t)*.55),pt('#6a2a86',.32,bl=.8))
-    if gl:
-        for i in range(max(5,int(w*3.2))):
-            o=-.85+1.7*i/max(4,int(w*3.2)-1);a=gl[0]+z.uniform(-.025,.025)+abs(o)*.02;b=gl[1]+z.uniform(-.03,.03)-abs(o)*.03;q=[bz(pts,a+(b-a)*u/5) for u in range(6)];pp=skia.Path();pp.moveTo(q[0][0]+o*w,q[0][1]);[pp.lineTo(x+o*w,y) for x,y in q[1:]];k.drawPath(pp,pt('#fff0f6',.62-.25*max(0,o),z.uniform(.12,.34)*min(1,w/3),.09))
-    k.restore();k.drawPath(p,pt(ink,.9,lw))
+    hinten=c1=='#a83f80';haar.strang(k,lambda t:bz(pts,t),lambda t:w*(sp0+(1-sp0)*min(1,t/t0) if t<t0 else ((1-t)/(1-t0))**.55),w,('#ffa0c4',c1,c2,c3,'#b23a7c' if not hinten else '#7c2a78','#7c2a78' if not hinten else '#4a1a5c',ink,'#fff0f6'),(c1,c2,c3),gl,seed,.7 if hinten else 1,.3 if hinten else 0.)
 HA=('#e8709c','#d9568e','#8a4bc8');DU='#8e2f74'
 random.seed(4)
 ebene(a=0)
@@ -311,20 +301,17 @@ ebene(0,1.7,1.5,.5)
 for s in(1,-1):
     x=lambda v:100+s*v;q=9*(s>0)
     for n,(a,w,g) in enumerate((([(x(13),20),(x(31),44),(x(22),84),(x(38),116),(x(29),158)],4.4,(.2,.28)),([(x(12),20),(x(27),42),(x(17),78),(x(32),108),(x(20),142),(x(29),170)],4.8,(.19,.27)),([(x(14),24),(x(24),44),(x(19),78),(x(27),106),(x(19),132)],2.6,(.26,.34)),([(x(15),30),(x(21),50),(x(15),74),(x(21),92),(x(17),104)],1.5,None))):strang(a,w,34 if w>4 else 16,.22,'#ee7ea6','#dc5a92','#7a48c8',g,seed=40+n+q)
-kap=path('M78 52C72 22 86 7 101 7C117 7 128 22 122 52C121 42 118 33 113 28C105 23 95 23 88 28C82 34 79 42 78 52Z');k.drawPath(kap,pt('#fff',sh=lg(100,7,100,52,'#f6a0be','#e06494')));k.save();k.clipPath(kap,True)
-for i in range(150):
-    f=i/149*2-1+random.uniform(-.01,.01);q=[(100+f*3.5,7.5),(100+f*21,10),(100+f*26,28),(100+f*21,54)];h_=random.random();k.drawPath(band(q,lambda t:random.uniform(.1,.16)+.35*math.sin(math.pi*t)*h_*.6,14),pt('#ffd0e0' if h_>.8 else '#b23a7c' if h_<.4 else '#f28cb2',.42))
-weich('M112 8C126 18 128 36 122 54L113 30Z','#6a2a86',.36,2);k.restore();k.drawPath(kap,pt('#7a2354',.9,.25))
+kap=path('M78 52C72 22 86 7 101 7C117 7 128 22 122 52C121 42 118 33 113 28C105 23 95 23 88 28C82 34 79 42 78 52Z');haar.kappe(k,kap,('#ffa0c4','#f08cb0','#e06494','#c85a9c','#b23a7c','#8a2a78','#7a2354','#fff0f6'))
 for n,(a,w) in enumerate((([(96,9),(82,14),(76,34),(80,50),(75,64)],3.6),([(104,9),(118,14),(124,34),(120,50),(125,64)],3.6),([(97,9),(86,15),(80,32),(85,45),(81,55)],3.2),([(103,9),(114,15),(120,32),(115,45),(119,55)],3.2),([(98,9),(89,17),(85,32),(90,42),(87,50.5)],3),([(102,9),(111,17),(115,32),(110,42),(113,50.5)],3),([(99,9),(94,19),(90,31),(96,40),(93,47.5)],2.8),([(101,9),(107,19),(110,31),(104,40),(107,47)],2.8),([(100,9),(100,20),(98,32),(102,39),(99.5,46)],2.7))):strang(a,w,26,.5,'#f290b2','#ea74a0','#d2558e',(.27,.4),seed=70+n,sp0=.06)
 for i in range(16):
-    s=random.choice((-1,1));y=random.uniform(12,90);x=100+s*(18+y*.12+random.uniform(0,3));k.drawPath(band([(x,y),(x+s*random.uniform(2,7),y+12),(x+s*random.uniform(-2,6),y+random.uniform(20,34))],lambda t:.13*(1-t)+.02),pt('#d2558e',.8))
+    s=random.choice((-1,1));y=random.uniform(46,96);x=100+s*(17+y*.12+random.uniform(0,3));k.drawPath(band([(x,y),(x+s*random.uniform(2,7),y+12),(x+s*random.uniform(-2,6),y+random.uniform(20,34))],lambda t:.13*(1-t)+.02),pt('#d2558e',.8))
 for q in(-1,1):
     pts=[(100+q*20.5,43),(100+q*26,70),(100+q*13,96),(100+q*22,124),(100+q*18,150)];N=27
     for i in range(N):
         t=i/N;X_,Y_=bz(pts,t);a,b=bz(pts,min(1,t+.03));an=math.degrees(math.atan2(b-Y_,a-X_))-90;w=2.7*(1-.45*t);k.save();k.translate(X_,Y_);k.rotate(an);d=1 if i%2 else -1;k.translate(d*w*.42,0);k.scale(1.12,1.5)
         p=path(f'M{-d*w*.75} {-w*.9}C{d*w*.5} {-w*1.1} {d*w*1.25} {w*.1} {d*w*.75} {w*1.25}C{-d*w*.1} {w*1.5} {-d*w*.9} {w*.5} {-d*w*.75} {-w*.9}Z');k.drawPath(p,pt('#fff',sh=lg(-d*w,-w,d*w,w,mix('#f7a6c4','#a878e0',t),mix('#c84a88','#5a34a4',t))));k.save();k.clipPath(p,True)
-        for u in range(6):linie(f'M{-d*w*(.8-u*.22)} {-w}C{d*w*(.2+u*.16)} {-w*.6} {d*w*(.7+u*.1)} {w*.3} {d*w*(.3+u*.12)} {w*1.4}','#ffd6e4' if u in(1,2) else '#8e2f74',.13,.6)
-        k.restore();k.drawPath(p,pt('#6a1c50',.95,.22));k.restore()
+        for u in range(36):v=(u*.618%1)*6;linie(f'M{-d*w*(.8-v*.22)} {-w}C{d*w*(.2+v*.16)} {-w*.6} {d*w*(.7+v*.1)} {w*.3} {d*w*(.3+v*.12)} {w*1.4}','#ffe2ec' if .8<v<2 else ('#8e2f74','#f7a6c4','#a03f94')[u%3],.05+.03*(u%2),.55)
+        k.restore();k.drawPath(p,pt('#6a1c50',.5,.16));k.restore()
     X_,Y_=pts[-1]
     for u in range(7):locke([(X_,Y_-2),(X_+(u-3)*.9,Y_+6),(X_+(u-3)*.5+q,Y_+14)],.8,('#a45cc8','#6a3aac'),'#3a1a70',ink='#4a1a6c',lw=.15)
     for t in(.3,.62,.93):a,b=bz(pts,t);linie(f'M{a-2.6} {b}Q{a} {b+1.2} {a+2.6} {b}','#6a3c14',1.7);linie(f'M{a-2.6} {b}Q{a} {b+1.2} {a+2.6} {b}','#f4c450',1.15);stein(a,b+.5,.6)
