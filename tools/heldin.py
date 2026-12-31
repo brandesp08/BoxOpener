@@ -13,7 +13,7 @@ def col(h,a=1.):
     return skia.Color4f(int(h[1:3],16)/255,int(h[3:5],16)/255,int(h[5:7],16)/255,a)
 def svgpath(d):
     import re
-    t=re.findall(r'[MLCQZHV]|-?\d*\.?\d+',d);p=skia.Path();i=0;c='M';x=y=0
+    t=re.findall(r'[MLCQZHV]|-?\d*\.?\d+(?:e-?\d+)?',d);p=skia.Path();i=0;c='M';x=y=0
     n={'M':2,'L':2,'C':6,'Q':4,'H':1,'V':1}
     while i<len(t):
         if t[i].isalpha():
@@ -525,12 +525,17 @@ def farben(c,out):
     C['G']=('#6a3c14','#f0b840','#fff0b0') if c.get('gold',1) else ('#3e4664','#c4cee6','#ffffff')
     m=c.get('_m');mc='#%02x%02x%02x'%tuple(int(255*min(1,v**(1/2.2))) for v in m) if m else '#c4cede';C['m']=C.get('mm') or mc
     C.setdefault('gold',1);C['leder']='#7a4a2c';C['naht']='#f4dca8';f=FORM[n];C['FA']=f[:4];C['fx']=f[4];C['pony_']=n in PONY;C['hut']=c.get('hut','#1a7c88');C['ohr']='#2a1010' if n=='felina' else '#5a2010'
-C={};MI={};V='';SCH=True;OHNE=False
+C={};MI={};V='';SCH=True;OHNE=False;HOCH=292;DORF=False
+# DORF: ganze Figur bis zum Boden, Beine kommen als eigene Teile (tools/dorf.py)
+def saum(f):
+    k.save();k.clipPath(path('M0 -40H200V312C160 322 130 326 100 326C70 326 40 322 0 312Z'),True);f();k.restore()
+def rumpf():
+    k.save();k.clipRect(skia.Rect.MakeLTRB(0,0,200,214));koerper();k.restore()
 def szene(i,v,sch,ohne=False):
     global k,V,SCH,OHNE
     OHNE=ohne
     out=v if v in('nacht','gold') else '';V=v;SCH=sch;farben(F[i],out);MI.clear();MI.update(dict(du=0,bi=0,ba=0,rot=1.,gy=0));MI.update(MIM.get(v,{}))
-    sf=skia.Surface(W*K,Hh*K);k=sf.getCanvas();k.clear(0);k.scale(K,K);k.translate(100,66);k.scale(.9,.9);k.translate(-100,-62)  # Hüte und Hörner brauchen oben Platz
+    sf=skia.Surface(W*K,HOCH*K);k=sf.getCanvas();k.clear(0);k.scale(K,K);k.translate(100,66);k.scale(.9,.9);k.translate(-100,-62)  # Hüte und Hörner brauchen oben Platz
     def e(f,*a,**w):
         random.seed(C['n']);q=skia.Paint();a_=w.get('a',.45)
         if sch and a_:q.setImageFilter(skia.ImageFilters.DropShadow(w.get('dx',.3),w.get('dy',1.4),1.6,1.6,col('#1e0a34',a_).toColor()))
@@ -538,8 +543,8 @@ def szene(i,v,sch,ohne=False):
     if C['ex']=='sun':e(halo,a=0)
     if C.get('wing'):e(fluegel,C['wing'],C.get('wc') or {'engel':'#fff0cc','drache':'#a82434'}[C['wing']],a=.3)
     if C['ex']=='fox':e(schweif,C['H'][1],C.get('tip','#fff4e4'),a=.3)
-    if C.get('coat'):e(umhang,C['coat'],out=='nacht',a=.3)
-    e(haar_hinten);e(koerper);e(kette,a=.5,dy=.6);e(unterteil);e(oberteil)
+    if C.get('coat'):e((lambda:saum(lambda:umhang(C['coat'],out=='nacht'))) if DORF else (lambda:umhang(C['coat'],out=='nacht')),a=.3)
+    e(haar_hinten);e(rumpf if DORF else koerper);e(kette,a=.5,dy=.6);e((lambda:saum(unterteil)) if DORF else unterteil);e(oberteil)
     if C['top']=='armor':e(schulterschutz)
     e(unterarme,a=.12);e(requisit);e(haende,a=.35,dy=.8);e(kopf,dy=2.2);e(haar_vorn);e(schmuck,dy=.9)
     return sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32)/255
