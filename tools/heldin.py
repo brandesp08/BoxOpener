@@ -1,5 +1,5 @@
 """Alle Heldinnen im Anime-Look: python3 tools/heldin.py ZIELORDNER [id ...]  (Astra: tools/anime.py)
-Je Heldin: ID.webp, ID-zu.webp, vier Gesichts-Auflagen, ID-nacht.webp, ID-gold.webp"""
+Je Heldin: ID.webp, ID-arm.webp (Handzeichen, siehe armbild), ID-zu.webp, vier Gesichts-Auflagen, ID-nacht.webp, ID-gold.webp"""
 import skia,math,random,sys,os,re
 import numpy as np
 from PIL import Image
@@ -174,6 +174,7 @@ def koerper():
 def unterarme():
     H,D,L=C['HT'],C['HS'],C['HL'];cu=C['cuff']
     for s,o,i in((-1,'M49.200 138C46.500 149 53 162 72 178','M60.500 143C60 151 66 162 78 170.500'),(1,'M150.800 138C153.500 147 157.500 157 160 168','M139.500 143C143 151 147 159 151.500 169')):
+        if s<0 and OHNE:continue
         iu=i[1:].split('C');e=iu[0].split();c=[float(q) for q in iu[1].split()];rueck=f'L{c[4]} {c[5]}C{c[2]} {c[3]} {c[0]} {c[1]} {e[0]} {e[1]}Z';d=o+rueck;k.drawPath(path(d),pt('#fff',sh=lg(50,138,75,176,H,mix(H,D,.2)) if s<0 else lg(140,140,160,166,mix(H,D,.16),mix(H,D,.32))));drin(d)
         linie('M51 141C50.500 150 57 162 71 174' if s<0 else 'M143 142C146.500 150 150 160 153 168',L,1.7,.7,.7);weich('M60.500 143C60 151 66 162 78 170L74 176C62 166 55 154 57 143Z' if s<0 else 'M151 138C154 147 158 157 161 168L156.500 169C154 158 150 148 147 140Z',D,.5,1);k.restore();linie(o,C['INK'],.5);linie(i,C['INK'],.5)
         k.save();k.clipPath(path(sp('M46 128C46 134 46 142 47 148L62 152L62 140L70 126L56 118Z',s)),True);[k.drawCircle(100+s*(48-j*1.3),138.6+j*.7,1.5,pt(mix(H,D,.03 if s<0 else .14),.8,bl=1)) for j in range(6)];k.restore()
@@ -183,10 +184,12 @@ def unterarme():
             k.restore()
             for t in(.03,.97):a,b=g(t);a2,b2=g(min(1,t+.02)) if t<.5 else g(1);a1,b1=g(t-.02) if t>.5 else (a,b);l=math.hypot(a2-a1,b2-b1) or 1;nx,ny=-(b2-b1)/l,(a2-a1)/l;w=6-1.6*t;metall(f'M{a-nx*w:.2f} {b-ny*w:.2f}Q{a+(a2-a1)/l*1.2:.2f} {b+(b2-b1)/l*1.2:.2f} {a+nx*w:.2f} {b+ny*w:.2f}',1)
             a,b=g(.5);stein(a,b,1.5)
-def haende():
-    H,D,L=C['HT'],C['HS'],C['HL'];ink=C['INK'];na=C.get('nail') or C['lip']
+def huefthand(H,D,L,ink,na):
     form('M71 172C75 171.500 82 175 86 180C87 182 85 183 83 182C84 184 82 185 80 184C80 186 77 186 75 184C72 182 69.500 178 70 174Z',H,[('M74 180L86 184L78 188Z',D,.5)],[('M83 182L79 179M80 184L76 181',ink,.8,.32),('M73 174C76 173.500 80 175.500 83 178.500',L,.8,.8,.25)])
     for a,b in((82.6,182.2),(79.6,184),(76.2,184.4)):k.drawOval(skia.Rect.MakeLTRB(a-.9,b-.7,a+.7,b+.6),pt(na));k.drawCircle(a-.3,b-.2,.2,pt('#ffffff'))
+def haende():
+    H,D,L=C['HT'],C['HS'],C['HL'];ink=C['INK'];na=C.get('nail') or C['lip']
+    if not OHNE:huefthand(H,D,L,ink,na)
     form('M151 167C154 165 160 166 161 169L160.500 180C160 183 152 183 151 180Z',H,[('M157.500 165H163V184H157Z',D,.45)],[('M151 171H160.500M151 174.500H160.500M151 178H160',ink,.8,.32),('M152 168.500C154 167 158 167 160 168.500',L,.8,.7,.25)]);[linie(f'M152.300 {y}Q156 {y-.9} 159.300 {y}',L,.5,.6,.2) for y in(172.6,176,179.4)];metall('M151 174.300H160.700',.5);stein(156,174.3,.7)
 def gesicht_teile(C,V,MI,IR,BR,WG,FA,LI,LI0):
     du=MI['du'];HS=C['HS']
@@ -522,9 +525,10 @@ def farben(c,out):
     C['G']=('#6a3c14','#f0b840','#fff0b0') if c.get('gold',1) else ('#3e4664','#c4cee6','#ffffff')
     m=c.get('_m');mc='#%02x%02x%02x'%tuple(int(255*min(1,v**(1/2.2))) for v in m) if m else '#c4cede';C['m']=C.get('mm') or mc
     C.setdefault('gold',1);C['leder']='#7a4a2c';C['naht']='#f4dca8';f=FORM[n];C['FA']=f[:4];C['fx']=f[4];C['pony_']=n in PONY;C['hut']=c.get('hut','#1a7c88');C['ohr']='#2a1010' if n=='felina' else '#5a2010'
-C={};MI={};V='';SCH=True
-def szene(i,v,sch):
-    global k,V,SCH
+C={};MI={};V='';SCH=True;OHNE=False
+def szene(i,v,sch,ohne=False):
+    global k,V,SCH,OHNE
+    OHNE=ohne
     out=v if v in('nacht','gold') else '';V=v;SCH=sch;farben(F[i],out);MI.clear();MI.update(dict(du=0,bi=0,ba=0,rot=1.,gy=0));MI.update(MIM.get(v,{}))
     sf=skia.Surface(W*K,Hh*K);k=sf.getCanvas();k.clear(0);k.scale(K,K);k.translate(100,66);k.scale(.9,.9);k.translate(-100,-62)  # Hüte und Hörner brauchen oben Platz
     def e(f,*a,**w):
@@ -539,17 +543,81 @@ def szene(i,v,sch):
     if C['top']=='armor':e(schulterschutz)
     e(unterarme,a=.12);e(requisit);e(haende,a=.35,dy=.8);e(kopf,dy=2.2);e(haar_vorn);e(schmuck,dy=.9)
     return sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32)/255
-def licht(a,al):
+def licht(a,al,gr=(800,1168)):
     c=np.where(al[...,None]>.004,a[...,:3],0);hart=(al>.5).astype(np.float32);q=K/8
     li=np.clip(hart-gf(shift(hart,(9*q,-15*q),order=0),7*q),0,1);re_=np.clip(hart-gf(shift(hart,(6*q,15*q),order=0),7*q),0,1);c=c+(1-c)*(li[...,None]*np.array([1,.72,.45])*.42)+(1-c)*(re_[...,None]*np.array([.45,.7,1.])*.28)
     hell=np.clip((c.max(-1)-.88)*4,0,1)*al;gl=gf(c*hell[...,None],(11,11,0));c=1-(1-np.clip(c,0,1))*(1-gl*.22);g=c.mean(-1,keepdims=True);c=np.clip(g+(c-g)*1.07,0,1);c=c*c*(3-2*c)*.22+c*.78
-    return Image.fromarray((np.dstack([c,al])*255).round().astype(np.uint8),'RGBA').resize((800,1168),3)
+    return Image.fromarray((np.dstack([c,al])*255).round().astype(np.uint8),'RGBA').resize(gr,3)
+# ---------------------------------------------------------------- Handzeichen
+# ID-arm.webp, 1920x342: sieben Unterarme mit Hand (je 234 breit = 52x76 Einheiten, Ellbogen bei 26|66),
+# danach ein Flicken (280x320 = Einheiten 40..110 | 118..198): die Figur ohne den Arm auf der Hüfte
+POSEN=['offen','peace','daumen','faust','zeigen','rock','drei']
+def kapsel(p,w,nagel=False,schatten=.4):
+    """Finger entlang der Punkte p, Spitze am Ende"""
+    H,D,L=C['HT'],C['HS'],C['HL'];q=path('M'+'L'.join(f'{x} {y}' for x,y in p));k.drawPath(q,pt(C['INK'],1,2*w+.62));k.drawPath(q,pt(H,1,2*w))
+    v=lambda d:path('M'+'L'.join(f'{x+d} {y}' for x,y in p));k.save();k.clipPath(band([p[0],*p[1:]],lambda t:w,24));k.drawPath(v(w*.75),pt(D,schatten,w*.9,.35));k.drawPath(v(-w*.45),pt(L,.7,w*.5,.3));k.restore()
+    if nagel:
+        (a,b),(x,y)=p[-2],p[-1];l=math.hypot(x-a,y-b) or 1;k.save();k.translate(x+(x-a)/l*.1,y+(y-b)/l*.1);k.rotate(math.degrees(math.atan2(y-b,x-a))+90);n=C.get('nail') or C['lip'];k.drawOval(skia.Rect.MakeLTRB(-w*.68,-w*.95,w*.68,w*.75),pt(mix(n,'#000000',.35)));k.drawOval(skia.Rect.MakeLTRB(-w*.55,-w*.85,w*.55,w*.6),pt(n));k.drawCircle(-w*.2,-w*.35,w*.16,pt('#ffffff'));k.restore()
+def hand(pose):
+    H,D,L,SL,ink=C['HT'],C['HS'],C['HL'],C['SL'],C['INK']
+    # Zeigefinger rechts (Daumenseite), kleiner Finger links: Grundpunkt, Spitze, Breite
+    G=[((4.1,-46.5),(5.6,-56.5),1.5),((1.35,-47.3),(1.6,-58.8),1.55),((-1.45,-46.8),(-2.4,-57.3),1.48),((-4.05,-45.4),(-6.3,-53),1.3)]
+    auf={'offen':(0,1,2,3),'peace':(0,1),'faust':(),'daumen':(),'zeigen':(0,),'rock':(0,3),'drei':(0,1)}[pose]
+    if pose=='peace':G[0]=((3.6,-46.5),(7.9,-57),1.55);G[1]=((.9,-47.3),(-2.2,-58.6),1.6)
+    if pose=='offen':G[0]=((4.1,-46.5),(7.4,-56),1.5);G[1]=((1.35,-47.3),(2.4,-58.8),1.55);G[3]=((-4.05,-45.4),(-7.6,-52.4),1.3)
+    if pose=='rock':G[3]=((-4.05,-45.4),(-6,-54),1.35)
+    if pose=='drei':G[0]=((3.9,-46.5),(6.3,-57),1.55);G[1]=((1.1,-47.3),(.2,-59),1.6)
+    if pose=='daumen':
+        kapsel([(1.6,-44),(2.6,-50),(2,-56.4)],1.95)
+        form('M-3.6 -34C-6.4 -37 -7 -44 -5.4 -47.500C-2 -49 3 -49 5.6 -47C7 -43 6.4 -37 3.6 -34Z',H,[('M2 -49C5 -44 4 -38 1 -33H8V-49Z',D,.35,.6)],w=.4)
+        for n,y in enumerate((-46.3,-43.2,-40.2,-37.4)):kapsel([(-3.9+n*.2,y),(3.9-n*.35,y+.3)],1.42-.05*n,schatten=.15)
+        linie('M-3.700 -47.300H3','#ffffff',.3,.35,.2);return
+    for n in auf:a,b,w=G[n];m=((a[0]+b[0])/2+.25*(n-1.5)*-.5,(a[1]+b[1])/2);kapsel([(a[0],a[1]+3),a,m,b],w);[linie(f'M{a[0]+(b[0]-a[0])*t-w*.7} {a[1]+(b[1]-a[1])*t}q'.replace('q','Q')+f'{a[0]+(b[0]-a[0])*t} {a[1]+(b[1]-a[1])*t+.45} {a[0]+(b[0]-a[0])*t+w*.7} {a[1]+(b[1]-a[1])*t}',SL,.2,.6) for t in(.33,.66)]
+    if pose in('offen','drei'):kapsel([(3,-38),(6.8,-41.5),(9.7,-46.8)],1.72)
+    p='M-3.7 -33C-5 -36 -6.300 -40 -5.700 -45.800C-3.500 -47.600 3 -48.500 5.700 -46.800C6.500 -43 6.400 -38 3.700 -33Z';k.drawPath(path('M-5.700 -45.800C-6.300 -40 -5 -36 -3.700 -33M5.700 -46.800C6.500 -43 6.400 -38 3.700 -33' if pose not in('offen','drei') else 'M-5.700 -45.800C-6.300 -40 -5 -36 -3.700 -33M5.700 -46.800C6.200 -45 6.100 -43.500 5.900 -42.500M4.900 -36C4.600 -35 4.200 -34 3.700 -33'),pt(ink,1,.5))
+    k.save();k.clipPath(path(p),True);k.drawPath(path(p),pt('#fff',sh=lg(-6,-46,6,-34,mix(H,L,.35),H,mix(H,D,.25))));weich('M3 -48C5 -43 4 -38 2 -33H8V-48Z',D,.3,.8);weich('M1 -34C1 -39 3 -42 6 -43L6 -34Z',L,.35,.9)
+    linie('M5.500 -43.300C2 -44.500 -1 -43.600 -3 -41.500M5.300 -42.300C2.500 -41.500 1 -39 .8 -35M-5 -43.300C-3 -43.800 0 -45.300 1.600 -46.600',SL,.24,.7);k.restore()
+    zu=[n for n in range(4) if n not in auf]
+    for n in zu:x=(4.1,1.35,-1.45,-4.0)[n];y=(-46.7,-47.4,-46.9,-45.5)[n];kapsel([(x,y),(x*.96,y+5.2)],1.42,True,.25)
+    if pose not in('offen','drei'):kapsel([(5,-37.5),(3.2,-40.6),(-1.6 if pose!='zeigen' else 0,-41.3)],1.62,True,.3)
+    if pose=='drei':pass
+def unterarm(astra=None):
+    H,D,L,ink=C['HT'],C['HS'],C['HL'],C['INK'];d='M-5.6 .8C-6.300 -8 -5 -22 -3.600 -34.500L3.600 -34.500C5 -22 6.300 -8 5.600 .8C4.800 5.900 -4.800 5.900 -5.600 .8Z'
+    form(d,pt('#fff',sh=lg(-6,0,6,0,mix(H,L,.3),H,mix(H,D,.35))),[('M2.500 -36C3 -20 4 -8 2 6H8V-36Z',D,.4,1.2)],[('M-3.400 -32C-3.900 -20 -4 -8 -3.400 0',L,1.4,.7,.6),('M-2.500 3.300Q0 4.400 2.600 3.100',D,.5,.6,.3)],rand=False);linie('M-3.600 -34.500C-5 -22 -6.300 -8 -5.600 .8C-4.800 5.900 4.800 5.900 5.600 .8C6.300 -8 5 -22 3.600 -34.500',ink,.45)
+    if astra:
+        c,g2=astra;q='M-5.900 -1C-6.500 -9 -5.200 -21 -3.900 -31L3.900 -31C5.200 -21 6.500 -9 5.900 -1Z';stoff(q,c,verlauf=.45);k.save();k.clipPath(path(q),True);linie('M-3.600 -30C-4.200 -20 -4.400 -10 -4 -2',mix(c,'#ffffff',.55),.9,.8,.4)
+        for y in range(5):linie(f'M-6 {-5-y*5.200}Q0 {-2.600-y*5.200} 6 {-5-y*5.200}',C['G'][1],.24,.9);stern((-1)**y*1.6,-6.4-y*5.2,.6,g2)
+        k.restore();metall('M-6 -1Q0 1.300 6 -1',1.5);metall('M-3.900 -31Q0 -30 3.900 -31',1);return
+    if C['top']=='hemd':stoff('M-6.600 3.500C-7 0 -7 -3 -6.500 -6.500Q0 -4.500 6.500 -6.500C7 -3 7 0 6.600 3.500C5 7.500 -5 7.500 -6.600 3.500Z',C['a'],muster=lambda:(k.save(),k.translate(-100,-140),karo(C['a']),k.restore()));linie('M-6.500 -5.400Q0 -3.400 6.500 -5.400','#ffe6c0',.2,.7)
+    cu=C['cuff']
+    if cu:
+        cc=C['leder'] if cu=='l' else C['G'][1];b=lambda y:6.2+y*.068;q=f'M{-b(-13)} -13L{-b(-29)} -29Q0 -27.500 {b(-29)} -29L{b(-13)} -13Q0 -11 {-b(-13)} -13Z';stoff(q,cc,verlauf=.35);k.save();k.clipPath(path(q),True)
+        for j in range(7):y=-14.5-j*2;linie(f'M-7 {y}Q0 {y+1.8} 7 {y}',mix(cc,'#0a0418',.6) if j%2 else mix(cc,'#ffffff',.6),.3,.7)
+        k.restore();[metall(f'M{-b(y)} {y}Q0 {y+1.7} {b(y)} {y}',1) for y in(-13,-29)];stein(0,-20,1.5)
+ASTRA={'':('#26409f','#9fd4ff'),'nacht':('#3a1450','#f0a0e0'),'gold':('#5c1420','#ffd890')}
+def armbild(sc=.9,astra=None):
+    """Streifen mit allen sieben Handzeichen"""
+    global k
+    S=9;aus=Image.new('RGBA',(1920,342))
+    for n,pose in enumerate(POSEN):
+        bild=[]
+        for sch in(False,True):
+            sf=skia.Surface(468,684);k=sf.getCanvas();k.clear(0);k.scale(S,S);k.translate(26,66);k.scale(sc,sc);k.saveLayer(None,skia.Paint());unterarm(astra);k.translate(0,-34);k.scale(1.2,1.2);k.translate(0,34);hand(pose);k.restore();bild.append(sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32)/255)
+        aus.paste(licht(bild[1],bild[0][...,3],(234,342)),(n*234,0))
+    return aus
+def armdatei(i,ziel,v):
+    a=szene(i,v,True,True);b=licht(a,szene(i,v,False,True)[...,3]);aus=armbild();aus.paste(b.crop((160,472,440,792)),(1638,0));aus.save(f"{ziel}/{F[i]['id']}{'-'+v if v else ''}-arm.webp",quality=86,method=5)
+def armastra(d,ziel,v):
+    """Astra: Flicken kommt aus anime.py"""
+    farben(next(c for c in F if c['id']=='sira'),'');h='#f4c4a4';C.update(HT='#efbd9c',HS='#cf8570',HL='#ffe8d6',SL='#a85444',INK='#5a2a3c',nail='#6fb8f0',G=('#6a3c14','#f0b840','#fff0b0'),cuff='',top='',gem='#5fe4fa');aus=armbild(1.,ASTRA[v]);b=Image.open(d).convert('RGBA').resize((800,1168),3);aus.paste(b.crop((160,472,440,792)),(1638,0));aus.save(f"{ziel}/astra{'-'+v if v else ''}-arm.webp",quality=86,method=5)
 def heldin(i,ziel,nur=None):
     n=F[i]['id'];al=szene(i,'',False)[...,3];b=licht(szene(i,'',True),al);A=np.asarray(b).astype(np.float32)
     if not nur or '' in nur:b.save(f'{ziel}/{n}.webp',quality=88,method=5)
     for v in('zu','suess','traurig','frech','leblos'):
         if nur and v not in nur:continue
         a=np.asarray(licht(szene(i,v,True),al)).astype(np.float32);m=(np.abs(a-A)[...,:3].max(-1)>5).astype(np.float32);m[340:]=0;m[:120]=0;m[:,:300]=0;m[:,500:]=0;m=np.clip(gf(maximum_filter(m,9),1.6)*1.25,0,1);Image.fromarray(np.dstack([a[...,:3],a[...,3]*m]).round().astype(np.uint8),'RGBA').save(f'{ziel}/{n}-{v}.webp',quality=90,method=5)
+    for v in('','nacht','gold'):
+        if not nur or 'arm' in nur:armdatei(i,ziel,v)
     for v in('nacht','gold'):
         if nur and v not in nur:continue
         licht(szene(i,v,True),szene(i,v,False)[...,3]).save(f'{ziel}/{n}-{v}.webp',quality=88,method=5)

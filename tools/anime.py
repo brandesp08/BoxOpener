@@ -1,5 +1,5 @@
 """Astra im Anime-Look: python3 tools/anime.py img
-Erzeugt astra.webp, astra-zu.webp (Blinzeln), vier Gesichts-Auflagen und zwei Outfits."""
+Erzeugt astra.webp, astra-arm.webp (Handzeichen, auch je Outfit), astra-zu.webp (Blinzeln), vier Gesichts-Auflagen und zwei Outfits."""
 import skia,math,random,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import haar
 V=os.environ.get('VARIANTE','')
@@ -7,8 +7,11 @@ if not V:
     import subprocess,tempfile,numpy as np
     from PIL import Image
     from scipy.ndimage import maximum_filter,gaussian_filter
-    ziel=sys.argv[1];d=tempfile.mkdtemp();lauf=lambda v:subprocess.Popen([sys.executable,os.path.abspath(__file__)],env={**os.environ,'VARIANTE':v,'ORDNER':d})
-    assert lauf('maske').wait()==0
+    ziel=sys.argv[1];d=tempfile.mkdtemp();lauf=lambda v,**e:subprocess.Popen([sys.executable,os.path.abspath(__file__)],env={**os.environ,'VARIANTE':v,'ORDNER':d,**e})
+    assert not any([p.wait() for p in (lauf('maske'),lauf('maske',OHNE='1'))])
+    assert not any([p.wait() for p in [lauf(v,OHNE='1') for v in('basis','nacht','gold')]])
+    import heldin;[heldin.armastra(f'{d}/{v or "basis"}-ohne.png',ziel,v) for v in('','nacht','gold')]
+    if '+arm' in sys.argv:sys.exit()
     N=['basis','zu','suess','traurig','frech','leblos','nacht','gold']
     for t in(N[:4],N[4:]):assert not any([p.wait() for p in [lauf(v) for v in t]])
     lade=lambda v:Image.open(f'{d}/{v}.png').resize((800,1168),3);b=lade('basis');A=np.asarray(b).astype(np.float32)
@@ -60,7 +63,7 @@ def lg(x0,y0,x1,y1,*cs):return skia.GradientShader.MakeLinear([skia.Point(x0,y0)
 def rg(x,y,r,*cs):return skia.GradientShader.MakeRadial(skia.Point(x,y),r,[col(c).toColor() if isinstance(c,str) else col(*c).toColor() for c in cs])
 sf=skia.Surface(W*K,Hh*K);k=sf.getCanvas();k.clear(0);k.scale(K,K)
 INK='#5a2a3c'
-SCH=V!='maske'
+SCH=V!='maske' and not os.environ.get('MASKE');OHNE=bool(os.environ.get('OHNE'))
 GR=['']
 MI=dict(du=0,bi=0,ba=0,rot=1.,gy=0)
 MI.update({'suess':dict(du=-.3,bi=-.7,ba=-.4,rot=2.1),'traurig':dict(du=1.1,bi=-1.7,ba=1.3,rot=1.3,gy=.5),'frech':dict(bi=-.8,ba=-.8,rot=1.6),'leblos':dict(du=2.7,bi=.7,ba=.4,rot=0.,gy=.3)}.get(V,{}))
@@ -213,6 +216,7 @@ k.drawPath(path('M156 292V72'),pt('#4a2a14',1,3));k.drawPath(path('M156 292V72')
 k.drawCircle(156,56,22,pt('#fff',sh=rg(156,56,22,('#7af4ff',.75),('#7af4ff',0))))
 gold('M156 74C141 70 140 46 151 38',1.8);gold('M156 74C171 70 172 46 161 38',1.8)
 k.drawPath(path('M156 40L163 55L156 71L149 55Z'),pt('#fff',sh=lg(149,40,163,71,'#f2ffff','#5fe4fa','#2a7fd0')));k.drawPath(path('M156 40L163 55L156 71Z'),pt('#1c62b8',.35));k.drawPath(path('M156 40L163 55L156 71L149 55ZM149 55L156 58L163 55M156 58V71'),pt('#1f4c90',1,.45))
+if OHNE:k.clipRect(skia.Rect.MakeLTRB(100,0,200,292))
 arm([(54,138),(50,150),(60,166),(75,176)],[5.9,5.2,3.6],AE,'#0e1650','#141a4a');arm([(146,139),(149,148),(152,158),(155,168)],[5.9,5,3.6],AE,'#0e1650','#141a4a')
 for q,(a,b) in((-1,((-49,146),(-45.500,154))),(1,((48.500,150),(52,158)))):
     for u,v in(a,b):stern(100+u,v,.75,'#9fd4ff')
@@ -329,10 +333,11 @@ import numpy as np
 from scipy.ndimage import gaussian_filter as gf,shift
 from PIL import Image
 D=os.environ['ORDNER']
-if not SCH:np.save(D+'/maske.npy',sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)[...,3]);sys.exit()
-a=sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32)/255;al=np.load(D+'/maske.npy').astype(np.float32)/255;c=a[...,:3]
+MA=D+('/maske-ohne.npy' if OHNE else '/maske.npy')
+if not SCH:np.save(MA,sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)[...,3]);sys.exit()
+a=sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32)/255;al=np.load(MA).astype(np.float32)/255;c=a[...,:3]
 hart=(al>.5).astype(np.float32);li=np.clip(hart-gf(shift(hart,(9,-15),order=0),7),0,1);re_=np.clip(hart-gf(shift(hart,(6,15),order=0),7),0,1)
 c=c+(1-c)*(li[...,None]*np.array([1,.72,.45])*.55)+(1-c)*(re_[...,None]*np.array([.45,.7,1.])*.35)
 hell=np.clip(c.max(-1)-.86,0,1)*4*(c[...,2]>=c[...,0]-.05);gl=gf(c*(np.clip(hell,0,1)*al)[...,None],(14,14,0));c=1-(1-np.clip(c,0,1))*(1-gl*.32)
 g=c.mean(-1,keepdims=True);c=np.clip(g+(c-g)*1.07,0,1);c=c*c*(3-2*c)*.22+c*.78
-o=(np.dstack([c,al])*255).round().astype(np.uint8);A=Image.fromarray(o,'RGBA');A.save(f'{D}/{V}.png')
+o=(np.dstack([c,al])*255).round().astype(np.uint8);A=Image.fromarray(o,'RGBA');A.save(f"{D}/{V}{'-ohne' if OHNE else ''}.png")
