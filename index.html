@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BoxOpener</title>
-<meta name="claude:search" content="BoxOpener ist ein deutsches Idle-Tycoon-Spiel mit Boxen (Gacha, Lootbox, Clicker). Man öffnet sechs verschiedene Truhen mit Spielgeld, sammelt 24 plastisch gerenderte Fantasy-Heldinnen in sommerlicher Kleidung und lässt sie in ihren Inselbetrieben Münzen verdienen. Unten wechselt eine Leiste zwischen Kisten und Charakteren. Türkise Lagune, Korallenhimmel, gelbe Knöpfe.">
+<meta name="claude:search" content="BoxOpener ist ein deutsches Idle-Tycoon-Spiel mit Boxen (Gacha, Lootbox, Clicker). Man öffnet sechs verschiedene Truhen mit Spielgeld, sammelt 25 plastisch gerenderte Fantasy-Heldinnen in sommerlicher Kleidung und lässt sie in ihren Inselbetrieben Münzen verdienen. Unten wechselt eine Leiste zwischen Kisten und Charakteren. Türkise Lagune, Korallenhimmel, gelbe Knöpfe.">
 <meta name="apple-mobile-web-app-title" content="BoxOpener">
 <meta name="application-name" content="BoxOpener">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -37,7 +37,8 @@ button:disabled{background:#cfe3e1;color:#476a6d;box-shadow:0 4px 0 #a9c5c3;curs
 .coin{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:radial-gradient(circle at 50% 50%,#ffe98a 0 38%,#e8a90f 40% 52%,#ffd43b 54%);vertical-align:-.06em;margin-right:.22em}
 #stage{position:relative;overflow:hidden;background:#d9b57e url(img/strand.jpg) 22% 100%/cover}
 #stage .in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:end;min-height:530px}
-#tap{position:relative;background:none;box-shadow:none;padding:0;height:510px;width:100%;border-radius:0;align-self:end}
+#platz{position:relative;height:510px;width:100%;align-self:end}#tap{position:relative;background:none;box-shadow:none;padding:0;height:100%;width:100%;border-radius:0}
+#mimik{position:absolute;left:0;top:50%;transform:translateY(-50%);display:grid;gap:6px;z-index:2}#mimik button{width:44px;height:44px;padding:5px;border-radius:50%;background:#fffd;box-shadow:0 2px 0 #0003}#mimik [aria-pressed=true]{background:var(--sun)}#mimik svg{display:block;width:100%;height:100%;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
 #tap:active{transform:none}
 img{display:block;max-width:100%;height:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #fig{display:block;position:relative;height:100%;aspect-ratio:800/1168;max-width:100%;margin:auto;transform-origin:50% 100%}
@@ -123,23 +124,50 @@ dialog::backdrop{background:#04333be0}
 textarea{width:100%;height:110px;font:16px monospace;padding:10px;border:2px solid var(--sea);border-radius:12px;margin:12px 0}
 #msg{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border:2px solid var(--sun);padding:11px 18px;border-radius:14px;z-index:9;width:max-content;max-width:92vw}
 #msg:empty{display:none}
-@media(min-width:641px){#stage .in{align-items:start}#tap{position:sticky;top:64px;align-self:start}}
+@media(min-width:641px){#stage .in{align-items:start}#platz{position:sticky;top:64px;align-self:start}}
 @media(min-width:980px){#stage .in{grid-template-columns:minmax(0,.72fr) minmax(0,1.4fr)}#boxes{grid-template-columns:1fr 1fr;align-content:center;min-height:530px}.box{grid-template-columns:96px minmax(0,1fr)}.box>img{grid-row:auto}.buy{grid-column:1/-1}}
 @media(max-width:640px){
-#stage .in{grid-template-columns:minmax(0,1fr);gap:0}#tap{height:min(370px,42dvh);min-height:250px}
+#stage .in{grid-template-columns:minmax(0,1fr);gap:0}#platz{height:min(370px,42dvh);min-height:250px}
 #stage{background-size:auto 640px;background-position:32% 0;background-repeat:no-repeat}#boxes{padding-top:0}.box>img{grid-row:auto}.buy{grid-column:1/-1}.box{grid-template-columns:92px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pop,.muenz,#fx,#dfx,.orb{display:none!important}.film.auf{background-position-x:100%}}
 button .coin{box-shadow:0 0 0 2px #8a5a08;margin-right:.35em}
+#nav .in{grid-template-columns:repeat(3,1fr)}#navSkin img{width:40px;margin:auto}
+@media(max-width:640px){#nav .in{gap:6px}#nav button{flex-direction:column;gap:1px;font-size:14px;height:64px;padding:3px}#nav button>span:first-child{width:38px;height:36px}#navSkin img{width:34px}}
+#skins{background:radial-gradient(90% 420px at 50% 0,#8b46e0,#0000),linear-gradient(#4a1f94,#230c52);color:#fff;padding-block:22px 40px}
+#skins h2{font-size:34px}#skins h3{font-size:22px}
+.auto{display:grid;grid-template-columns:minmax(0,300px) minmax(0,430px);justify-content:center;align-items:center;gap:12px 40px}
+.auto>img{width:100%;transform-origin:50% 95%}.auto.geht>img{animation:lockt 4s ease-in-out infinite}.auto p{margin:6px 0 10px;color:#e8dcff}
+.auto .odds{height:12px;border-radius:6px}.auto .ol{font-size:14px;margin-bottom:14px}
+.garde{background:#17073dcc;border-radius:24px;padding:18px;margin-top:22px;display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:16px 24px}
+.garde>h2,.wahl{grid-column:1/-1}.wahl{display:flex;gap:10px;overflow-x:auto;padding:5px 5px 10px;scrollbar-width:thin;scrollbar-color:#8b5fd6 #0000}
+.wahl button{flex:none;width:74px;padding:0;background:none;box-shadow:none;color:#fff;font-size:13px;border-radius:14px}
+.kopf{display:block;position:relative;overflow:hidden;aspect-ratio:1;border-radius:14px;background:radial-gradient(circle at 50% 35%,#fff7,#fff0 70%),#6d4bb8}
+.kopf img{position:absolute;width:348%;max-width:none;left:-124%;top:-44%}
+.wahl [aria-pressed=true] .kopf{box-shadow:0 0 0 4px var(--sun)}.wahl .kopf{margin-bottom:7px}.wahl small{display:block;opacity:.85}
+.modell{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#fff9,#fff0 68%),#7a4fd0;align-self:start}
+.modell img{width:100%}.modell .mi{position:absolute;left:0;top:0}
+.modell b{position:absolute;inset:auto 0 0;background:#17073de6;padding:8px;text-align:center;font:400 20px "Lilita One",sans-serif}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;margin:8px 0 18px}
+.kacheln button{padding:0 0 7px;overflow:hidden;background:#fff;box-shadow:none;font-size:13px;border-radius:14px}
+.kacheln .kopf{border-radius:0;margin-bottom:6px}.kacheln .ganz{aspect-ratio:4/5}.kacheln .ganz img{width:150%;left:-25%;top:0}
+.kacheln [aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 4px var(--sun)}
+.kacheln button:disabled{background:#4b3580;color:#e0d2ff}.kacheln :disabled .kopf img{filter:brightness(0);opacity:.45}.kacheln :disabled .kopf::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:400 44px "Lilita One",sans-serif;color:#fff}
+@media(max-width:640px){.auto{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center}.auto>img{width:min(230px,60vw)}.auto .ol{justify-content:center}.auto>div{width:100%}.garde{grid-template-columns:minmax(0,1fr);margin-inline:-6px;padding:14px}.modell{width:min(230px,62vw);justify-self:center}}
+.kaps{display:block;position:relative;aspect-ratio:1;width:72%;margin:34px auto;animation:bebt 1s .1s both}.kaps img{position:absolute;inset:0;width:100%}
+.kaps.auf{animation:none}.kaps.auf .o{animation:weg .6s cubic-bezier(.2,.8,.4,1) forwards}.kaps.auf .u{animation:runter .6s ease-in forwards}
+@keyframes weg{to{transform:translate(38%,-85%) rotate(70deg);opacity:0}}@keyframes runter{25%{transform:scale(1.08,.9)}to{transform:translateY(35%);opacity:0}}
+.pulls.sk:not(.one){align-items:flex-start}.pulls.sk:not(.one) .pull{width:min(124px,29%)}.pulls.sk:not(.one) .pull div{padding:7px 2px}.pulls.sk:not(.one) b{font-size:14.5px}.pull .kopf{border-radius:0;background:none}.pull .kopf img{width:348%}
 </style>
 </head>
 <body>
 <header id="hud"><div class="in"><span class="num" id="gold"></span><span id="rate"></span></div></header>
 <section id="stage"><canvas id="fx" aria-hidden="true"></canvas>
-<div class="in"><button id="tap" aria-label="Mitarbeiten und Münzen verdienen"><span id="fig"></span><span id="sign"></span></button><div id="boxes"></div></div>
+<div class="in"><div id="platz"><button id="tap" aria-label="Mitarbeiten und Münzen verdienen"><span id="fig"></span><span id="sign"></span></button><div id="mimik" role="group" aria-label="Gesichtsausdruck"></div></div><div id="boxes"></div></div>
 </section>
 <main id="chars" hidden><div class="in"><div class="head"><h2 id="count">Charaktere</h2><div class="seg" id="seg" role="group" aria-label="Stufen pro Kauf"><button data-n="1">1 Stufe</button><button data-n="10">10</button><button data-n="0">Max</button></div></div><div id="list"></div></div></main>
+<main id="skins" hidden><div class="in"><section class="auto" id="auto"><img src="img/automat.webp" width="640" height="840" alt="" draggable="false"><div><h2>Skin-Automat</h2><p id="skinInfo"></p><div id="skinOdds"></div><div class="buy"><button data-skin="1"></button><button data-skin="5"></button></div></div></section><section class="garde" id="garde" aria-label="Garderobe"></section></div></main>
 <footer><div class="in"><p>Nur Spielgeld, kein Echtgeld. Alle Heldinnen sind erwachsen. Der Spielstand liegt in diesem Browser; Heldinnen arbeiten bis zu 8 Stunden weiter, wenn du weg bist.</p><button class="calm" id="saveBtn">Spielstand sichern</button></div></footer>
-<nav id="nav" aria-label="Bereiche"><div class="in"><button data-tab="kisten"><span id="navBox" aria-hidden="true"></span>Kisten</button><button data-tab="chars"><span id="navFig" aria-hidden="true"></span>Charaktere</button></div></nav>
+<nav id="nav" aria-label="Bereiche"><div class="in"><button data-tab="kisten"><span id="navBox" aria-hidden="true"></span>Kisten</button><button data-tab="chars"><span id="navFig" aria-hidden="true"></span>Charaktere</button><button data-tab="skins"><span id="navSkin" aria-hidden="true"><img src="img/kapsel1.webp" width="300" height="300" alt=""></span>Skins</button></div></nav>
 <dialog id="open"><div class="dlg" id="openIn"></div></dialog>
 <dialog id="save"><div class="dlg"><h2>Spielstand</h2><p>Kopiere den Code als Sicherung oder füge einen alten Code ein.</p><textarea id="code" aria-label="Spielstand-Code"></textarea><div class="act"><button id="copy">Kopieren</button><button id="load">Code laden</button><button class="calm" id="reset">Neu anfangen</button><button class="calm" id="close">Schließen</button></div></div></dialog>
 <div id="msg" role="status"></div>
@@ -147,15 +175,15 @@ button .coin{box-shadow:0 0 0 2px #8a5a08;margin-right:.35em}
 {
 const $=i=>document.getElementById(i);
 /* ---------- Spieldaten: hier Heldinnen und Boxen ergänzen ---------- */
-const RAR=[['Gewöhnlich','#5aa9a0'],['Selten','#2f86d6'],['Episch','#c13c8f'],['Legendär','#f08a12'],['Mythisch','#e2263f']];
+const RAR=[['Gewöhnlich','#5aa9a0'],['Selten','#2f86d6'],['Episch','#c13c8f'],['Legendär','#f08a12'],['Mythisch','#e2263f'],['???','#2a1a5e']];
 // odds: Prozent je Seltenheit
 const BOXES=[
 {n:'Strandkiste',cost:100,grow:1.13,odds:[78,20,2,0,0]},
 {n:'Perlentruhe',cost:12000,grow:1.13,odds:[25,54,18,3,0]},
 {n:'Sonnenschrein',cost:1500000,grow:1.12,odds:[0,34,43,19,4]},
 {n:'Drachentruhe',cost:4e7,grow:1.12,odds:[0,10,50,32,8]},
-{n:'Mondtruhe',cost:1.5e9,grow:1.12,odds:[0,0,44,41,15]},
-{n:'Götterschrein',cost:2e10,grow:1.12,odds:[0,0,0,62,38]}];
+{n:'Mondtruhe',cost:1.5e9,grow:1.12,odds:[0,0,44,41,14,1]},
+{n:'Götterschrein',cost:2e10,grow:1.12,odds:[0,0,0,61,37,2]}];
 // Bilder liegen in img/ID.webp und werden mit tools/figur.py erzeugt
 const H=[
 {id:'mira',n:'Mira',t:'Strandwirtin',w:'Saftbar',r:0,inc:1},
@@ -181,16 +209,23 @@ const H=[
 {id:'eira',n:'Eira',t:'Eiskönigin',w:'Eispalast',r:3,inc:2900},
 {id:'raiya',n:'Raiya',t:'Donnerkriegerin',w:'Blitzturm',r:3,inc:3700},
 {id:'solenne',n:'Solenne',t:'Sonnengöttin',w:'Sonnentempel',r:4,inc:15000},
-{id:'vespera',n:'Vespera',t:'Herrin der Nacht',w:'Sternenthron',r:4,inc:26000}];
+{id:'vespera',n:'Vespera',t:'Herrin der Nacht',w:'Sternenthron',r:4,inc:26000},
+{id:'astra',n:'Astra',t:'Sternenwanderin',w:'Sternentor',r:5,inc:190000}];
 /* ---------- Zeichnen ---------- */
-const girl=(c,now)=>`<img src="img/${c.id}.webp" width="800" height="1168" alt="${c.n}, ${c.t}"${now?'':' loading="lazy"'} decoding="async" draggable="false">`;
+const girl=(c,now,k=S.own[c.id]?.k)=>`<img src="img/${c.id}${k?'-'+k:''}.webp" width="800" height="1168" alt="${c.n}, ${c.t}"${now?'':' loading="lazy"'} decoding="async" draggable="false">`;
 const chest=i=>`<img src="img/truhe${i}.webp" width="500" height="390" alt="" draggable="false">`;
 /* ---------- Spielstand & Wirtschaft ---------- */
+// Gesichtsausdrücke: [Datei, Name, Symbol]
+const MIMIK=[['','Normal','<path d="M8 10v1M16 10v1M8.500 16h7"/>'],['suess','Süß','<path d="M6.500 11q1.500-2 3 0M14.500 11q1.500-2 3 0M7.500 14.500q4.500 5 9 0"/>'],['traurig','Traurig','<path d="M8 10v1M16 10v1M8 17.500q4-4 8 0"/><path d="M17.500 13v2.500" stroke="#2f8fd8"/>'],['frech','Zunge raus','<path d="M8 9.500v1M14.500 10h3M7 14h10"/><path d="M10.500 14v3a2 2 0 0 0 4 0v-3z" fill="#f0697a"/>'],['leblos','Leblos','<path d="M6.500 9l3 3M9.500 9l-3 3M14.500 9l3 3M17.500 9l-3 3M9 16.500h6"/>']];
+// Skins aus dem Automaten: Kategorien mit Gewicht, Seltenheit und Kapselfarbe
+const KAT=[{n:'Gesicht',p:72,r:1,ids:['suess','traurig','frech','leblos']},{n:'Nachtkleid',p:18,r:2,ids:['nacht']},{n:'Goldrüstung',p:10,r:3,ids:['gold']}];
+const OUT=[['','Original'],['nacht','Nachtkleid'],['gold','Goldrüstung']],SKINS=KAT.flatMap(k=>k.ids);
+const skName=s=>(MIMIK.find(m=>m[0]===s)||OUT.find(o=>o[0]===s))[1],hat=(id,s)=>S.own[id]?.sk?.includes(s);
 const KEY='lagune-heldinnen-1',fresh=()=>({gold:100,own:{mira:{l:1,d:0}},opened:[0,0,0],star:'mira',at:Date.now()});
-let S=fresh(),mode=1,busy=false,tab='kisten';
-const go=t=>{tab=t==='chars'?t:'kisten';$('stage').hidden=tab==='chars';$('chars').hidden=tab!=='chars';document.querySelectorAll('#nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)};
+let gw='mira',S=fresh(),mode=1,busy=false,tab='kisten';
+const go=t=>{tab=t==='chars'||t==='skins'?t:'kisten';$('stage').hidden=tab!=='kisten';$('chars').hidden=tab!=='chars';$('skins').hidden=tab!=='skins';if(tab==='skins'){gw=S.star;garderobe()}document.querySelectorAll('#nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)};
 const clean=o=>{const f=fresh(),num=(v,d)=>Number.isFinite(+v)&&+v>=0?+v:d;if(!o||typeof o!=='object'||!o.own)return f;f.gold=num(o.gold,0);f.at=num(o.at,Date.now());
- for(const c of H){const q=o.own[c.id];if(q)f.own[c.id]={l:Math.max(1,Math.floor(num(q.l,1))),d:Math.min(30,Math.floor(num(q.d,0)))}}
+ for(const c of H){const q=o.own[c.id];if(q)f.own[c.id]={l:Math.max(1,Math.floor(num(q.l,1))),d:Math.min(30,Math.floor(num(q.d,0))),sk:SKINS.filter(s=>Array.isArray(q.sk)&&q.sk.includes(s))};const e=f.own[c.id];if(q){if(KAT[0].ids.includes(q.m)&&e.sk.includes(q.m))e.m=q.m;if(q.k&&OUT.some(x=>x[0]===q.k)&&e.sk.includes(q.k))e.k=q.k}}
  f.opened=BOXES.map((_,i)=>Math.floor(num(o.opened?.[i],0)));if(f.own[o.star])f.star=o.star;return f};
 const MS=[10,25,50,75,100,150,200,300,400,500],mult=l=>2**MS.filter(x=>l>=x).length;
 const inc=(c,o=S.own[c.id])=>o?c.inc*o.l*mult(o.l)*(1+o.d*.5):0;
@@ -213,13 +248,35 @@ function draw(){
  $('list').innerHTML=H.map(c=>{const o=S.own[c.id],R=RAR[c.r],rar=`<p class="rar"><i style="background:${R[1]}"></i>${R[0]}</p>${o?sterne(o.d):''}`;
  return o?`<article class="card" data-id="${c.id}"><button class="pic" style="background:radial-gradient(circle at 50% 30%,#fff9,#fff0 70%),${R[1]}" aria-label="${c.n} auf die Bühne stellen">${girl(c)}</button><div class="info"><h3>${c.n}</h3>${rar}<p>${c.t}, ${c.w}</p><span class="num" data-k="inc"></span><p data-k="lv"></p><div class="bar"><i></i></div><button data-k="up"></button></div></article>`
  :`<article class="card locked"><div class="pic">${girl(c)}</div><div class="info"><h3>Noch nicht gefunden</h3>${rar}<p>${c.w}</p><p style="margin-top:auto">Steckt in: ${BOXES.filter(b=>b.odds[c.r]).map(b=>b.n).join(', ')}</p></div></article>`}).join('');
- $('count').textContent=`Charaktere: ${Object.keys(S.own).length} von ${H.length}`;tick()}
+ $('count').textContent=`Charaktere: ${Object.keys(S.own).length} von ${H.length}`;mimik(st);garderobe();tick()}
+/* ---------- Skins ---------- */
+const kopf=(c,m,k)=>`<span class="kopf">${girl(c,0,k)}${m?mi(c,m):''}</span>`,mi=(c,m)=>`<img class="mi" src="img/${c.id}-${m}.webp" width="800" height="1168" alt="" loading="lazy" draggable="false">`;
+const fehlt=k=>H.filter(c=>S.own[c.id]).flatMap(c=>k.ids.filter(s=>!hat(c.id,s)).map(s=>[c,s])),gezogen=()=>Object.values(S.own).reduce((a,o)=>a+(o.sk?.length||0),0);
+const sCost=n=>{let a=0;for(let j=0;j<n;j++)a+=Math.round(500*1.12**(gezogen()+j));return a};
+function garderobe(){
+ if(!S.own[gw])gw=S.star;const c=H.find(x=>x.id===gw),o=S.own[gw],x=$('garde').querySelector('.wahl')?.scrollLeft||0,ks=KAT.map(k=>[k,fehlt(k).length]),su=ks.reduce((a,[k,n])=>a+(n?k.p:0),0),rest=ks.reduce((a,[,n])=>a+n,0);
+ $('skinInfo').textContent=rest?`Zieh Gesichter und Outfits für deine Heldinnen. Nichts kommt doppelt, ${rest===1?'1 Skin wartet':rest+' Skins warten'} noch.`:Object.keys(S.own).length<H.length?'Du hast alle Skins deiner Heldinnen. Öffne Kisten für neue Heldinnen!':'Du hast alle Skins gefunden!';
+ $('skinOdds').innerHTML=rest?`<div class="odds">${ks.map(([k,n])=>n?`<i style="width:${k.p/su*100}%;background:${['#2f86f0','#b06aff','#ffab1e'][k.r-1]}"></i>`:'').join('')}</div><div class="ol">${ks.map(([k,n])=>n?`<span><i style="background:${['#2f86f0','#b06aff','#ffab1e'][k.r-1]}"></i>${k.n} ${Math.round(k.p/su*100)} %</span>`:'').join('')}</div>`:'';
+ const kachel=(s,name,art)=>{const da=!s||hat(gw,s);return`<button data-${art}="${s}" ${da?`aria-pressed="${(o[art==='gs'?'m':'k']||'')===s}"`:'disabled'}>${art==='gs'?kopf(c,da?s:'',o.k):`<span class="kopf ganz">${girl(c,0,s)}</span>`}${name}</button>`};
+ $('garde').innerHTML=`<h2>Garderobe</h2><div class="wahl">${H.filter(q=>S.own[q.id]).map(q=>`<button data-gw="${q.id}" aria-pressed="${q.id===gw}">${kopf(q,S.own[q.id].m)}${q.n}<small>${S.own[q.id].sk?.length||0}/${SKINS.length}</small></button>`).join('')}</div><div class="modell">${girl(c,1)}${o.m?mi(c,o.m):''}<b>${c.n}</b></div><div><h3>Gesichter</h3><div class="kacheln">${MIMIK.map(m=>kachel(m[0],m[1],'gs')).join('')}</div><h3>Outfits</h3><div class="kacheln">${OUT.map(m=>kachel(m[0],m[1],'ou')).join('')}</div></div>`;$('garde').querySelector('.wahl').scrollLeft=x}
+function trage(id,s){const o=S.own[id],f=KAT[0].ids.includes(s)?'m':'k';o[f]=s}
+function skinZiehen(n){
+ const p=sCost(n);if(S.gold<p||busy||KAT.reduce((a,k)=>a+fehlt(k).length,0)<n)return;busy=true;S.gold-=p;const got=[];
+ for(let j=0;j<n;j++){const ks=KAT.filter(k=>fehlt(k).length);let x=Math.random()*ks.reduce((a,k)=>a+k.p,0),i=0;while(i<ks.length-1&&(x-=ks[i].p)>=0)i++;const pool=fehlt(ks[i]),[c,s]=pool[Math.floor(Math.random()*pool.length)],o=S.own[c.id];(o.sk??=[]).push(s);got.push([c,s,ks[i]])}
+ store();tick();const best=got.reduce((x,y)=>y[2].r>x[2].r?y:x),kp=best[2].r-1,fa=['#2f86f0','#8a3ff0','#ffab1e'];
+ $('openIn').innerHTML=`<h2>Skin-Automat</h2><button class="shut" aria-label="Sofort öffnen"><span class="kaps film0"><img class="u" src="img/kapsel${kp}u.webp" alt=""><img class="o" src="img/kapsel${kp}o.webp" alt=""></span><i class="schein" style="background:radial-gradient(circle,#fff,${fa[kp]} 25%,#fff0 68%)"></i></button><p>Was steckt drin?</p><canvas id="dfx"></canvas>`;
+ dfx=ruhig?null:partikel($('dfx'));if(!$('open').open)$('open').showModal();
+ let done=false;const show=()=>{if(done)return;done=true;clearTimeout(t);clearTimeout(t0);busy=false;
+  $('openIn').innerHTML=`<i class="strahlen" style="background:repeating-conic-gradient(${fa[kp]}55 0 9deg,#fff0 9deg 20deg);-webkit-mask:radial-gradient(circle,#000 10%,#0000 68%);mask:radial-gradient(circle,#000 10%,#0000 68%)"></i><h2>${n>1?`Deine ${n} Skins`:'Neuer Skin!'}</h2><div class="pulls sk ${n>1?'':'one'}">${got.map(([c,s,k],j)=>`<div class="pull${k.r>1?' hoch':''}" style="background:radial-gradient(circle at 50% 30%,#fffa,#fff0 65%),${fa[k.r-1]};animation-delay:${j*.12}s">${k.r===1?kopf(c,s,S.own[c.id].k||''):girl(c,1,s)}<div><b>${skName(s)}</b>${c.n}</div></div>`).join('')}</div><div class="act"><button id="anzieh">${n>1?'Alle anziehen':'Anziehen'}</button><button data-skin="${n}"></button><button class="calm" id="done">Weiter</button></div><canvas id="dfx"></canvas>`;
+  if(!ruhig){dfx=partikel($('dfx'));const W=$('openIn').clientWidth,Hh=$('openIn').clientHeight;for(let q=0;q<[50,100,170][kp];q++)dfx.neu({k:'papier',x:W/2,y:Hh*.45,vx:R(-330,330),vy:R(-520,-80),g:480,r:R(3,6),va:R(-7,7),c:[fa[kp],'#ffd43b','#fff','#ff6ad0'][q%4],L:R(1.6,3)})}
+  gw=got[got.length-1][0].id;$('anzieh').onclick=()=>{got.forEach(([c,s])=>trage(c.id,s));draw();store();$('open').close();say(n>1?'Skins angezogen.':`${got[0][0].n} trägt jetzt: ${skName(got[0][1])}`)};draw();store();$('anzieh').focus()};
+ const t0=setTimeout(()=>{$('openIn').querySelector('.kaps')?.classList.add('auf')},ruhig?100:1100),t=setTimeout(show,ruhig?700:1750);$('openIn').querySelector('.shut').onclick=show;$('open').onclose=()=>{dfx=null};$('open').oncancel=e=>{if(!done){e.preventDefault();show()}}}
 /* ---------- Animation: lebendige Figur (WebGL), Partikel ---------- */
 const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // w: Rock/Umhang weht, f: Flügel, t: Schweif, orb: Leuchtpunkt [x %, y %, Farbe]
-const LEBEN={mira:{w:.6},zara:{w:.8},ayla:{w:1,orb:[77,38,'#ff8a2a'],p:'glut'},sira:{w:1,orb:[77,35.6,'#5dffa8'],p:'funke'},nyx:{w:.8},coralia:{w:1,orb:[77,65.8,'#ff4fb0'],p:'blase'},kitsa:{t:1},ignara:{f:1},seluna:{w:1,orb:[77,35.6,'#a8bcff'],p:'funke'},thalassa:{w:1},leyla:{w:1,orb:[86,39.7,'#c79aff'],p:'funke'},felina:{t:1},morana:{w:1,orb:[90,30,'#b04aff']},eira:{w:1,orb:[77,35.6,'#a0ecff'],p:'funke'},raiya:{w:.8,orb:[77,37,'#ffe03a'],p:'funke'},vespera:{w:1,f:.7,orb:[77,35.6,'#c45aff'],p:'funke'},solenne:{w:1,f:.7,orb:[77,35.6,'#ffd24a'],p:'funke'}};
+const LEBEN={mira:{w:.6},zara:{w:.8},ayla:{w:1,orb:[77,38,'#ff8a2a'],p:'glut'},sira:{w:1,orb:[77,35.6,'#5dffa8'],p:'funke'},nyx:{w:.8},coralia:{w:1,orb:[77,65.8,'#ff4fb0'],p:'blase'},kitsa:{t:1},ignara:{f:1},seluna:{w:1,orb:[77,35.6,'#a8bcff'],p:'funke'},thalassa:{w:1},leyla:{w:1,orb:[86,39.7,'#c79aff'],p:'funke'},felina:{t:1},morana:{w:1,orb:[90,30,'#b04aff']},eira:{w:1,orb:[77,35.6,'#a0ecff'],p:'funke'},raiya:{w:.8,orb:[77,37,'#ffe03a'],p:'funke'},vespera:{w:1,f:.7,orb:[77,35.6,'#c45aff'],p:'funke'},astra:{w:1,f:.8,orb:[78,18.8,'#7af4ff'],p:'funke'},solenne:{w:1,f:.7,orb:[77,35.6,'#ffd24a'],p:'funke'}};
 const VS='attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}';
-const FS=`precision highp float;varying vec2 v;uniform sampler2D A,Z;uniform float t,zu,w,f,s;
+const FS=`precision highp float;varying vec2 v;uniform sampler2D A,Z,M;uniform float t,zu,mi,w,f,s;
 float S(float a,float b,float x){return smoothstep(a,b,x);}
 void main(){vec2 p=v;float d=p.x-.5,ad=abs(d),b=sin(t*1.45);
  float k=(1.-S(.29,.41,p.y))*(1.-S(.19,.27,ad));vec2 q=vec2(d*.685,p.y-.345);float an=k*(.024*sin(t*.62)+.012*sin(t*1.31+1.));
@@ -230,26 +287,35 @@ void main(){vec2 p=v;float d=p.x-.5,ad=abs(d),b=sin(t*1.45);
  float fl=f*S(.2,.33,ad)*S(-.42,-.2,-v.y)*(d>0.?S(.31,.36,d):1.);p.x=mix(p.x,.5+(p.x-.5)/(1.+.05*sin(t*1.7)),fl);p.y+=fl*.012*sin(t*1.7+.6);
  float sw=s*S(.33,.45,d)*S(.36,.5,v.y);p.x+=sw*.02*sin(t*1.9-v.y*5.);p.y+=sw*.008*sin(t*1.9);
  if(p.x<0.||p.x>1.||p.y<0.||p.y>1.){gl_FragColor=vec4(0.);return;}
- vec4 o=texture2D(A,p),l=texture2D(Z,p)*zu;gl_FragColor=o*(1.-l.a)+l;}`;
+ vec4 o=texture2D(A,p),g=texture2D(M,p)*mi,l=texture2D(Z,p)*zu;o=o*(1.-g.a)+g;gl_FragColor=o*(1.-l.a)+l;}`;
 let gl,U,jetzt=null,cv=null,naechst=2,bereit=false,lauf=0;const T0=performance.now();
 function glStart(){
  cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});if(!gl)return false;
  const pr=gl.createProgram();for(const [ty,src] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const x=gl.createShader(ty);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))return false;gl.attachShader(pr,x)}
  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return false;gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
- U={};for(const n of ['A','Z','t','zu','w','f','s'])U[n]=gl.getUniformLocation(pr,n);gl.uniform1i(U.A,0);gl.uniform1i(U.Z,1);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
- for(const i of [0,1]){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const [k,x] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,x)}
+ U={};for(const n of ['A','Z','M','t','zu','mi','w','f','s'])U[n]=gl.getUniformLocation(pr,n);gl.uniform1i(U.A,0);gl.uniform1i(U.Z,1);gl.uniform1i(U.M,2);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+ for(const i of [0,1,2]){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const [k,x] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,x)}
  cv.addEventListener('webglcontextlost',()=>{bereit=false;gl=null;cv=null;$('fig').classList.remove('gl')});return true}
 const lade=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
 // Figur auf die Bühne stellen; ohne WebGL bleibt das Bild mit CSS-Atmung
 async function buehne(c){
- if(jetzt===c.id)return;jetzt=c.id;bereit=false;const L=LEBEN[c.id]||{},F=$('fig'),o=L.orb;F.className='';F.innerHTML=girl(c,1)+(o?`<i class="orb" style="left:${o[0]}%;top:${o[1]}%;background:radial-gradient(circle,${o[2]},${o[2]}55 30%,#0000 68%)"></i>`:'');void F.offsetWidth;F.classList.add('neu');
+ const k=S.own[c.id]?.k,datei=c.id+(k?'-'+k:'');if(jetzt===datei)return;jetzt=datei;bereit=false;const L={...LEBEN[c.id],...(k?{w:k==='nacht'?1:.5}:{})},F=$('fig'),o=L.orb;F.className='';mAn=0;mZiel=0;F.innerHTML=girl(c,1)+(o?`<i class="orb" style="left:${o[0]}%;top:${o[1]}%;background:radial-gradient(circle,${o[2]},${o[2]}55 30%,#0000 68%)"></i>`:'');void F.offsetWidth;F.classList.add('neu');mimik(c);
  if(ruhig)return;const nr=++lauf;
- try{if(!gl&&!glStart()){gl=null;return}const [a,z]=await Promise.all([lade(`img/${c.id}.webp`),lade(`img/${c.id}-zu.webp`)]);if(nr!==lauf||!gl)return;
+ try{if(!gl&&!glStart()){gl=null;return}const [a,z]=await Promise.all([lade(`img/${datei}.webp`),lade(`img/${c.id}-zu.webp`)]);if(nr!==lauf||!gl)return;
   [a,z].forEach((m,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,m)});
   gl.uniform1f(U.w,L.w||0);gl.uniform1f(U.f,L.f||0);gl.uniform1f(U.s,L.t||0);F.querySelector('img').after(cv);bereit=true;zeichne(performance.now());F.classList.add('gl')}catch{bereit=false}}
+// Ausdruck als Auflage über das Gesicht legen, weich übergeblendet
+let mAn=0,mZiel=0,mLauf=0,mZeit=0;
+async function mimik(c){
+ const m=S.own[c.id]?.m||'',F=$('fig'),nr=++mLauf;document.querySelectorAll('#mimik button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===m);b.hidden=b.dataset.m?!hat(c.id,b.dataset.m):!KAT[0].ids.some(s=>hat(c.id,s))});
+ F.querySelector('.mi')?.remove();mZiel=0;if(!m)return;
+ try{const i=await lade(`img/${c.id}-${m}.webp`);if(nr!==mLauf)return;i.className='mi';i.alt='';F.querySelector('img').after(i);
+  if(ruhig||(!gl&&!glStart()))return;while(mAn>0&&bereit){await new Promise(k=>setTimeout(k,30));if(nr!==mLauf)return}
+  if(!gl)return;gl.activeTexture(gl.TEXTURE2);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);mZiel=1;if(!bereit)mAn=1}catch{}}
 function zeichne(n){
+ const dt=Math.min(.1,(n-mZeit)/1e3);mZeit=n;mAn=mZiel>mAn?Math.min(1,mAn+dt*6):Math.max(mZiel,mAn-dt*8);gl.uniform1f(U.mi,mAn);const starr=/frech|leblos/.test(S.own[S.star]?.m||'');
  const t=(n-T0)/1e3,q=Math.min(devicePixelRatio||1,2),b=Math.round(cv.clientWidth*q)||400,h=Math.round(cv.clientHeight*q)||584;if(cv.width!==b||cv.height!==h){cv.width=b;cv.height=h}gl.viewport(0,0,b,h);
- if(t>naechst+.17)naechst=t+(Math.random()<.2?.12:2+Math.random()*3.5);gl.uniform1f(U.zu,t>naechst?Math.min(1,Math.sin((t-naechst)/.17*Math.PI)*1.7):0);gl.uniform1f(U.t,t);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3)}
+ if(t>naechst+.17)naechst=t+(Math.random()<.2?.12:2+Math.random()*3.5);gl.uniform1f(U.zu,t>naechst&&!starr?Math.min(1,Math.sin((t-naechst)/.17*Math.PI)*1.7):0);gl.uniform1f(U.t,t);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3)}
 const R=(a,b)=>a+Math.random()*(b-a);
 // kleines Partikelsystem für Bühne und Dialog
 function partikel(cvs){const x=cvs.getContext('2d'),P=[];return{P,
@@ -278,6 +344,7 @@ function tick(){
  set($('gold'),coin+fmt(Math.floor(S.gold)));set($('rate'),'+'+fmt(total())+' pro Sekunde');
  const st=H.find(c=>c.id===S.star);set($('sign'),`<b>${st.n}, ${st.t}</b>Antippen: +${fmt(tapVal())} Münzen`);
  document.querySelectorAll('[data-buy]').forEach(b=>{const n=+b.dataset.n,p=bCost(+b.dataset.buy,n);set(b,(n>1?n+'×: ':'Öffnen: ')+coin+fmt(p));b.disabled=S.gold<p||busy;if(n===1)b.closest('.box')?.classList.toggle('geht',S.gold>=p)});
+ const offen=KAT.reduce((a,k)=>a+fehlt(k).length,0);document.querySelectorAll('[data-skin]').forEach(b=>{const n=+b.dataset.skin,p=sCost(n);set(b,offen?(n>1?n+'×: ':'Ziehen: ')+coin+fmt(p):'Alles gefunden');b.disabled=S.gold<p||busy||offen<n;b.hidden=n>1&&offen<n;if(n===1)$('auto').classList.toggle('geht',!b.disabled)});
  document.querySelectorAll('.card[data-id]').forEach(e=>{const c=H.find(x=>x.id===e.dataset.id),o=S.own[c.id],[n,p]=plan(c),q=k=>e.querySelector(`[data-k=${k}]`),nx=MS.find(x=>x>o.l),pv=MS.filter(x=>x<=o.l).pop()||0;
  set(q('inc'),coin+fmt(inc(c))+' /s');set(q('lv'),`Stufe ${o.l}${nx?`, doppelt ab ${nx}`:', voll ausgebaut'}`);e.querySelector('.bar i').style.width=(nx?(o.l-pv)/(nx-pv)*100:100)+'%';const u=q('up');set(u,`+${n} Stufe${n>1?'n':''}: ${fmt(p)}`);u.disabled=S.gold<p});
  document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===mode))}
@@ -294,17 +361,20 @@ function open(i,n){
  let done=false;const show=()=>{if(done)return;done=true;clearTimeout(t);clearTimeout(t0);busy=false;
   const best=got.reduce((x,y)=>y[0].r>x[0].r?y:x)[0];
   $('openIn').innerHTML=`${best.r>1?`<i class="strahlen" style="background:repeating-conic-gradient(${RAR[best.r][1]}66 0 9deg,#fff0 9deg 20deg);-webkit-mask:radial-gradient(circle,#000 10%,#0000 68%);mask:radial-gradient(circle,#000 10%,#0000 68%)"></i>`:''}<h2>${n>1?'Deine '+n+' Heldinnen':got[0][1]?'Neue Heldin!':got[0][3]?'Schon voll!':'Neuer Stern!'}</h2><div class="pulls ${n>1?'':'one'}">${got.map(([c,nw,d,geld],j)=>`<div class="pull${c.r>1?' hoch':''}" style="background:radial-gradient(circle at 50% 30%,#fffa,#fff0 65%),${RAR[c.r][1]};animation-delay:${j*.12}s">${girl(c,1)}<div><b>${c.n}</b>${RAR[c.r][0]}<br>${nw?'Neu: '+c.w:geld?'30 Sterne, +'+fmt(geld)+' Münzen':'+50 % Verdienst'}${sterne(d,!nw&&!geld)}</div></div>`).join('')}</div><div class="act"><button data-buy="${i}" data-n="${n}"></button><button class="calm" id="done">Weiter</button></div><canvas id="dfx"></canvas>`;
-  if(!ruhig){dfx=partikel($('dfx'));const W=$('openIn').clientWidth,Hh=$('openIn').clientHeight;for(let q=0;q<[24,45,80,140,220][best.r];q++)dfx.neu({k:'papier',x:W/2,y:Hh*.45,vx:R(-330,330),vy:R(-520,-80),g:480,r:R(3,6),va:R(-7,7),c:[RAR[best.r][1],'#ffd43b','#fff','#2cc0bd'][q%4],L:R(1.6,3)})}
+  if(!ruhig){dfx=partikel($('dfx'));const W=$('openIn').clientWidth,Hh=$('openIn').clientHeight;for(let q=0;q<[24,45,80,140,220,320][best.r];q++)dfx.neu({k:'papier',x:W/2,y:Hh*.45,vx:R(-330,330),vy:R(-520,-80),g:480,r:R(3,6),va:R(-7,7),c:[RAR[best.r][1],'#ffd43b','#fff','#2cc0bd'][q%4],L:R(1.6,3)})}
   if(got.some(g=>g[1])&&best.r>=H.find(c=>c.id===S.star).r)S.star=best.id;draw();store();$('done').focus()};
  const t0=setTimeout(()=>{const f=$('openIn').querySelector('.film');if(!f)return;f.classList.add('auf');if(dfx){const b=f.getBoundingClientRect(),a=$('openIn').getBoundingClientRect();regen(dfx,b.left-a.left+b.width/2,b.top-a.top+b.height*.6,26)}},ruhig?100:1100),t=setTimeout(show,ruhig?700:1850);$('openIn').querySelector('.shut').onclick=show;$('open').onclose=()=>{dfx=null};$('open').oncancel=e=>{if(!done){e.preventDefault();show()}}}
 /* ---------- Bedienung ---------- */
 $('navBox').innerHTML=chest(0);
+$('mimik').innerHTML=MIMIK.map(m=>`<button data-m="${m[0]}" aria-label="${m[1]}" title="${m[1]}"><svg viewBox="0 0 24 24" aria-hidden="true">${m[2]}</svg></button>`).join('');
 $('boxes').innerHTML=BOXES.map((b,i)=>`<article class="box">${chest(i)}<div><h2>${b.n}</h2>${odds(b)}</div><div class="buy"><button data-buy="${i}" data-n="1"></button><button data-buy="${i}" data-n="5"></button></div></article>`).join('');
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.tab)go(b.dataset.tab);else if(b.dataset.buy)open(+b.dataset.buy,+b.dataset.n);else if(b.id==='done')$('open').close();
+ if(b.dataset.tab)go(b.dataset.tab);else if(b.dataset.skin)skinZiehen(+b.dataset.skin);else if(b.dataset.gw){gw=b.dataset.gw;garderobe()}else if(b.dataset.gs!=null||b.dataset.ou!=null){const o=S.own[gw],f=b.dataset.gs!=null?'m':'k',s=b.dataset.gs??b.dataset.ou,q=b.dataset.gs!=null?'gs':'ou';if(s)o[f]=s;else delete o[f];draw();store();$('garde').querySelector(`[data-${q}="${s}"]`)?.focus({preventScroll:true})}
+ else if(b.dataset.buy)open(+b.dataset.buy,+b.dataset.n);else if(b.id==='done')$('open').close();
  else if(b.dataset.k==='up'){const c=H.find(x=>x.id===b.closest('.card').dataset.id),[n,p]=plan(c);if(S.gold>=p){const o=S.own[c.id],m0=mult(o.l);S.gold-=p;o.l+=n;if(mult(o.l)>m0)say(`${c.w}: Verdienst verdoppelt!`);store();tick();const k=b.closest('.card');k.classList.remove('auf');void k.offsetWidth;k.classList.add('auf');muenze(k)}}
- else if(b.classList.contains('pic')){S.star=b.closest('.card').dataset.id;const c=H.find(x=>x.id===S.star);buehne(c);face(c);store();tick();say(`${c.n} steht jetzt auf der Bühne.`)}
- else if(b.parentNode.id==='seg'){mode=+b.dataset.n;tick()}});
+ else if(b.classList.contains('pic')){S.star=b.closest('.card').dataset.id;const c=H.find(x=>x.id===S.star);buehne(c);mimik(c);face(c);store();tick();say(`${c.n} steht jetzt auf der Bühne.`)}
+ else if(b.parentNode?.id==='mimik'){const o=S.own[S.star];if(b.dataset.m)o.m=b.dataset.m;else delete o.m;mimik(H.find(x=>x.id===S.star));store();say(b.title)}
+ else if(b.parentNode?.id==='seg'){mode=+b.dataset.n;tick()}});
 $('tap').onclick=e=>{const v=tapVal();S.gold+=v;tick();const t=$('tap'),r=t.getBoundingClientRect(),p=document.createElement('span');p.className='pop';p.textContent='+'+fmt(v);p.style.left=(e.clientX?e.clientX-r.left-20:r.width/2)+'px';p.style.top=(e.clientY?e.clientY-r.top-30:r.height/2)+'px';t.append(p);setTimeout(()=>p.remove(),900);t.classList.remove('hit');void t.offsetWidth;t.classList.add('hit');plus();if(!ruhig){const s=$('stage').getBoundingClientRect();regen(fx,(e.clientX||r.left+r.width/2)-s.left,(e.clientY||r.top+r.height/2)-s.top,5)}};
 const muenze=k=>{if(ruhig)return;const m=document.createElement('i');m.className='coin muenz';k.querySelector('.pic').append(m);setTimeout(()=>m.remove(),1300)};
 setInterval(()=>{if(tab!=='chars'||document.hidden||$('open').open)return;const k=[...document.querySelectorAll('.card[data-id]')].filter(e=>{const q=e.getBoundingClientRect();return q.bottom>60&&q.top<innerHeight-80});if(k.length)muenze(k[Math.random()*k.length|0])},700);

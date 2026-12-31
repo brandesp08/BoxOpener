@@ -1,5 +1,5 @@
 """Rendert die Heldinnen als Bilder: Höhenfelder, Hautlicht, Strähnen, Stoff, Metall.
-Aufruf: python3 figur.py [blinzeln] ZIELORDNER SKALA [id ...]"""
+Aufruf: python3 figur.py [blinzeln|mimiken|outfits] ZIELORDNER SKALA [id ...]"""
 import sys,os,math,numpy as np,skia
 from scipy.ndimage import gaussian_filter as gf,distance_transform_edt as edt,zoom
 from scipy.interpolate import PchipInterpolator as PI
@@ -193,7 +193,18 @@ def ornament(B,d,w,col='#f2c55a',a=.85,step=3.2):
             for sg in(-1,1):c.drawPath(P(f'M0 0Q{step*.3} {sg*w*.7} {step*.75} {sg*w*.25}'),pt(col,a,.22))
             c.drawCircle(0,0,.38,pt(col,a));c.drawCircle(step/2,0,.2,pt('#ffffff',a*.7));c.restore();i+=1
     B.paint(fn)
+# Mimik: Lid tiefer (du), Braue innen/außen (bi, ba), Mundwinkel (mk, + = hängend), Mundbreite (mx), Iris, Blick (gy), Röte
+MIMIK={None:dict(du=0,bi=0,ba=0,mk=0,mx=1,iris=1,gy=0,rot=1),
+'suess':dict(du=-.35,bi=-.9,ba=-.3,mk=-2.1,mx=1.16,iris=1.13,gy=0,rot=2.1),
+'traurig':dict(du=.75,bi=-2.1,ba=1.3,mk=2.1,mx=.9,iris=1.06,gy=.55,rot=1.25),
+'frech':dict(du=0,bi=-.9,ba=-.9,mk=-1.2,mx=1.14,iris=1,gy=0,rot=1.5),
+'leblos':dict(du=2.0,bi=.3,ba=.5,mk=.12,mx=.96,iris=.98,gy=0,rot=0)}
+def biege(d,q,dy=0):
+    """Mundpfad verbiegen: Winkel heben/senken, Breite ändern"""
+    import re
+    return re.sub(r'(-?[\d.]+) (-?[\d.]+)',lambda m:f"{100+(float(m[1])-100)*q['mx']:.3f} {float(m[2])+dy+q['mk']*(((float(m[1])-100)/6)**2-.25):.3f}",d)
 def gesicht(B,c,r):
+    q0=MIMIK[c.get('mimik')];du=q0['du'];frech=c.get('mimik')=='frech'
     ti=r.uniform(-.3,.7);lf=r.uniform(.9,1.2);nw=r.uniform(.9,1.15);ew=r.uniform(.97,1.06)
     md='M80.5 45C80 31 88 22 100 22C112 22 120 31 119.5 45C119.4 54 116.6 61.500 111 68.5C107.500 73.300 104 76.400 100 76.400C96 76.400 92.500 73.300 89 68.500C83.400 61.500 80.600 54 80.500 45Z'
     m=mask(md);u=np.clip(1-((X-100)/20.3)**2-((Y-48)/29.5)**2,0,1)
@@ -210,17 +221,26 @@ def gesicht(B,c,r):
     for s in(-1,1):ao+=blob(100+s*8.7,47.2,5,1.5,.22)+blob(100+s*4.4,48.5,1.2,2.4,.16)
     ao+=blob(100,62.1,3,.5,.32)+blob(100,71.4,3.2,.7,.16)
     alb=c['_skin']*1.0;bl=sum(blob(100+s*12.2,58,4.4,2.8,.34,rot=-s*.45) for s in(-1,1))+blob(100,59,2,1.5,.14)
-    alb=alb*(1-bl[...,None]*np.array([-.10,.42,.34]))
+    bl=bl*q0['rot'];alb=alb*(1-bl[...,None]*np.array([-.10,.42,.34]))
     es=lin(c.get('shadow','#6b3040'));sh=sum(blob(100+s*9.1,46.6,4.6,1.25,.5) for s in(-1,1));alb=alb*(1-sh[...,None]*.75)+es*sh[...,None]*.5
     B.lay(m,h,alb,'skin',sh=.6,sm=.22,ao=np.clip(ao,0,.6))
     if c.get('freckles'):
         q=np.random.default_rng(5);B.paint(lambda k:[k.drawCircle(100+q.normal(0,7.5),56.3+q.normal(0,1.9),q.uniform(.12,.3),pt('#7a3c22',q.uniform(.2,.5))) for _ in range(70)])
     dark=hexc(c['h'])*.34+np.array([.05,.03,.03]);brow=hexc(c.get('brow',c['h']))*.42+np.array([.07,.04,.03])
     def eyes(k):
-        for s in(-1,1):k.drawPath(P(f'M{100+s*4.4} 42.200C{100+s*8} 40.700 {100+s*12} 39.100 {100+s*16.6} {41.8-ti}'),pt(brow,.42,1.5,bl=.45))
+        for s in(-1,1):k.drawPath(P(f'M{100+s*4.4} {42.2+q0["bi"]}C{100+s*8} {40.7+q0["bi"]*.7} {100+s*12} {39.1+q0["ba"]*.6} {100+s*16.6} {41.8-ti+q0["ba"]}'),pt(brow,.42,1.5,bl=.45))
         for s in(-1,1):
-            q=100+s*8.7;I=(q-s*4.7*ew,50.8);O=(q+s*5.1*ew,49.3-ti)
-            up=f'C{I[0]+s*1.8} 47.300 {O[0]-s*3.2} 45.700 {O[0]} {O[1]}';lo=f'C{O[0]-s*1.6} 52.400 {I[0]+s*3} 53.500 {I[0]} {I[1]}'
+            z=np.random.default_rng(3+s);q=100+s*8.7;I=(q-s*4.7*ew,50.8);O=(q+s*5.1*ew,49.3-ti+(.9 if c.get('mimik')=='traurig' else 0))
+            up=f'C{I[0]+s*1.8} {47.3+du} {O[0]-s*3.2} {45.7+du*1.1} {O[0]} {O[1]}';lo=f'C{O[0]-s*1.6} {52.4-(.5 if c.get("mimik")=="suess" else 0)} {I[0]+s*3} {53.5-(.5 if c.get("mimik")=="suess" else 0)} {I[0]} {I[1]}'
+            bi,ba=q0['bi'],q0['ba']
+            for i in range(330):
+                f=z.random();b=bez([(q-s*4.8,42.2+bi),(q-s*1,40.5+bi*.75),(q+s*3.6,38.8-ti*.5+ba*.6),(q+s*8.4,42-ti+ba)],[f])[0];th=(1.15-.85*f)*min(1,.5+f*4);y0=b[1]+z.uniform(-.85,.75)*th
+                an=(-.95+1.35*f)+z.normal(0,.14);l=z.uniform(.9,1.6)*(1-.25*f);k.drawLine(b[0],y0,b[0]+s*l*math.cos(an),y0+l*math.sin(an),pt(brow*z.uniform(.75,1.15),.72,.2))
+            if frech and s>0:
+                w=f'M{I[0]-.2} {I[1]+.6}C{I[0]+s*2.2} 47.200 {O[0]-s*2.4} 46.600 {O[0]+s*1.2} {O[1]+1.1}';k.drawPath(P(w),pt('#3a1512',.45,1.3,bl=.5));k.drawPath(P(w),pt(dark*.6,.97,.75))
+                for i in range(16):
+                    f=.35+.65*i/15;b=bez([(I[0]-.2,I[1]+.6),(I[0]+s*2.2,47.2),(O[0]-s*2.4,46.6),(O[0]+s*1.2,O[1]+1.1)],[f])[0];an=s*(-.2+1.5*f);l=.7+1.2*f;k.drawLine(b[0],b[1],b[0]+l*math.sin(an),b[1]-l*math.cos(an)*.6+.3*f,pt(dark*.4,.9,.17))
+                k.drawPath(P(f'M{I[0]+s*1.5} 52.600Q{q} 53.500 {O[0]-s*1} 52.200'),pt('#7a3a2a',.4,.3,bl=.15));k.drawPath(P(f'M{O[0]+s*2.2} {O[1]+.3}L{O[0]+s*3.6} {O[1]-.3}M{O[0]+s*2.2} {O[1]+1.6}L{O[0]+s*3.6} {O[1]+1.9}'),pt('#7a3a2a',.35,.22,bl=.1));continue
             if c.get('zu'):
                 zq=np.random.default_rng(4);lid=f'M{I[0]} {I[1]}C{I[0]+s*2.5} 53.600 {O[0]-s*2} 53 {O[0]+s*.9} {O[1]+.4}'
                 k.drawPath(P(f'M{I[0]+s*.8} 48.400C{I[0]+s*3} 45.900 {O[0]-s*3} 44.900 {O[0]+s*.8} {O[1]-1.6}'),pt('#4a1f1c',.4,.3,bl=.18));k.drawPath(P(lid),pt('#3a1512',.5,1,bl=.4));k.drawPath(P(lid),pt(dark*.6,.97,.62))
@@ -229,36 +249,46 @@ def gesicht(B,c,r):
                 continue
             al=P(f'M{I[0]} {I[1]}{up}{lo}Z');k.save();k.clipPath(al,True)
             k.drawPath(al,pt('#efe6e2'));k.drawCircle(I[0],I[1]+.2,1.1,pt('#d98a80',.8,bl=.35));k.drawCircle(O[0],O[1]+.8,1.3,pt('#c9a29a',.6,bl=.5))
-            ix,iy,R=q+.1,49.5,2.75;e=hexc(c['eye']);k.drawCircle(ix,iy,R,pt(e*.28))
+            tot=c.get('mimik')=='leblos';ix,iy,R=q+.1,49.5+q0['gy']+(.35 if tot else 0),2.75*q0['iris'];e=hexc(c['eye']);e=e*.5+.5*(e@np.array([.3,.6,.1],np.float32))*.9+.06 if tot else e;k.drawCircle(ix,iy,R,pt(e*.28))
             k.drawCircle(ix,iy,R*.9,pt(e*.75));k.drawCircle(ix,iy+.8,R*.62,pt(np.clip(e*1.35+.08,0,1),.75,bl=.5))
             z=np.random.default_rng(3)
             for i in range(80):
                 a=z.random()*6.283;r0,r1=R*z.uniform(.42,.5),R*z.uniform(.66,.93);v=np.clip(e*z.uniform(.5,1.9)+z.uniform(0,.12),0,1)
                 k.drawLine(ix+r0*math.cos(a),iy+r0*math.sin(a),ix+r1*math.cos(a),iy+r1*math.sin(a),pt(v,.7,.11))
-            k.drawCircle(ix,iy,1.18,pt('#070405'));k.drawCircle(ix,iy,1.4,pt('#070405',.4,bl=.2))
+            k.drawCircle(ix,iy,1.18*(1.12 if q0['iris']>1.1 else .8 if tot else 1),pt('#070405'));k.drawCircle(ix,iy,1.4,pt('#070405',.4,bl=.2))
             k.drawPath(P(f'M{I[0]} {I[1]-.2}{up}'),pt('#1a0c10',.62,2.1,bl=.6))
-            k.drawOval(skia.Rect.MakeXYWH(ix-1.55,iy-1.75,1.25,1.15),pt(a=.97));k.drawCircle(ix+1,iy+1.1,.36,pt(a=.6,bl=.1));k.restore()
+            
+            if not tot:
+                k.drawOval(skia.Rect.MakeXYWH(ix-1.55,iy-1.75,1.25,1.15),pt(a=.97));k.drawCircle(ix+1,iy+1.1,.36,pt(a=.6,bl=.1))
+                if q0['iris']>1:k.drawCircle(ix+1.15,iy+1.05,.55,pt(a=.9));k.drawPath(P(f'M{ix-1.7} {iy+1.3}Q{ix} {iy+2.7} {ix+1.8} {iy+1.1}'),pt(a=.4,w=.45,bl=.2))
+            if c.get('mimik')=='traurig':k.drawPath(P(f'M{I[0]+s} 51.900Q{q} 53 {O[0]-s*1.2} 51.300'),pt(a=.75,w=.55,bl=.15))
+            k.restore()
             k.drawPath(P(f'M{I[0]+s*.4} {I[1]+.15}C{I[0]+s*3} 53.700 {O[0]-s*1.6} 52.600 {O[0]} {O[1]}'),pt('#e2a596',.5,.4,bl=.12))
             k.drawPath(P(f'M{I[0]+s*3} 53.100C{I[0]+s*5} 53.300 {O[0]-s*1.4} 52.400 {O[0]} {O[1]}'),pt(dark,.55,.2))
             wx,wy=O[0]+s*1.9,O[1]-1.5
-            k.drawPath(P(f'M{I[0]} {I[1]}{up}L{wx} {wy}C{O[0]-s*1.4} {O[1]-2.5} {I[0]+s*3} 45.500 {I[0]} {I[1]}Z'),pt(dark*.6,.97))
-            k.drawPath(P(f'M{I[0]+s*.8} 48.400C{I[0]+s*3} 45.300 {O[0]-s*3} 43.900 {O[0]+s*.8} {O[1]-2.4}'),pt('#4a1f1c',.5,.28,bl=.14))
+            k.drawPath(P(f'M{I[0]} {I[1]}{up}L{wx} {wy}C{O[0]-s*1.4} {O[1]-2.5+du*.75} {I[0]+s*3} {45.5+du} {I[0]} {I[1]}Z'),pt(dark*.6,.97))
+            k.drawPath(P(f'M{I[0]+s*.8} {48.4+du*.35}C{I[0]+s*3} {45.3+du*.45} {O[0]-s*3} {43.9+du*.45} {O[0]+s*.8} {O[1]-2.4+du*.2}'),pt('#4a1f1c',.5,.28,bl=.14))
             for i in range(26):
-                f=.18+.82*i/25;b=bez([I,(I[0]+s*1.8,46.9),(O[0]-s*3.2,45.2),(O[0]+s*.3,O[1]-.3)],[f])[0];l=.9+1.3*f+z.uniform(-.2,.2);an=s*(-.35+1.35*f)
+                f=.18+.82*i/25;b=bez([I,(I[0]+s*1.8,46.9+du),(O[0]-s*3.2,45.2+du*1.1),(O[0]+s*.3,O[1]-.3)],[f])[0];l=.9+1.3*f+z.uniform(-.2,.2);an=s*(-.35+1.35*f)
                 x1,y1=b[0]+l*math.sin(an),b[1]-l*math.cos(an)*.85;k.drawPath(P(f'M{b[0]:.3f} {b[1]:.3f}Q{b[0]+s*.1:.3f} {(b[1]+y1)/2+.2:.3f} {x1:.3f} {y1:.3f}'),pt(dark*.4,.9,.15))
             for i in range(14):
                 f=.3+.7*i/13;b=bez([I,(I[0]+s*3,53.5),(O[0]-s*1.6,52.4),O],[f])[0];k.drawLine(b[0],b[1],b[0]+s*(.1+.5*f),b[1]+.6,pt(dark*.5,.6,.09))
-            for i in range(330):
-                f=z.random();b=bez([(q-s*4.8,42.2),(q-s*1,40.5),(q+s*3.6,38.8-ti*.5),(q+s*8.4,42-ti)],[f])[0];th=(1.15-.85*f)*min(1,.5+f*4);y0=b[1]+z.uniform(-.85,.75)*th
-                an=(-.95+1.35*f)+z.normal(0,.14);l=z.uniform(.9,1.6)*(1-.25*f);k.drawLine(b[0],y0,b[0]+s*l*math.cos(an),y0+l*math.sin(an),pt(brow*z.uniform(.75,1.15),.72,.2))
     B.paint(eyes)
     lc=hexc(c.get('lip','#b8434e'));U='M93.900 66.300C96.300 64.700 98 63.500 99 63.700Q100 64.300 101 63.700C102 63.500 103.700 64.700 106.100 66.300C103.200 66.700 101.300 67.100 100 66.900C98.700 67.100 96.800 66.700 93.900 66.300Z'
     D='M93.900 66.300C96.800 66.700 98.700 67.100 100 66.900C101.300 67.100 103.200 66.700 106.100 66.300C104 69.400 102 70.300 100 70.300C98 70.300 96 69.400 93.900 66.300Z'
-    mm=np.maximum(mask(U),mask(D));mm=mm*np.clip((5.6-abs(X-100))*3,0,1);mm=blur(mm,.14)
+    auf=2.3 if frech else 0;U=biege(U,q0,-.35 if frech else 0);D0=D;D=biege(D,q0,auf)
+    if frech:
+        inn=biege('M94.200 66.200C96.800 66.700 98.700 67 100 66.800C101.300 67 103.200 66.700 105.800 66.200C104.500 69 102 70 100 70C98 70 95.500 69 94.200 66.200Z',q0,.5);D=biege('M94 66.100C95.800 68.700 98 69.500 100 69.500C102 69.500 104.200 68.700 106 66.100C104.800 70.300 102.300 71.900 100 71.900C97.700 71.900 95.200 70.300 94 66.100Z',q0,.35)
+        B.paint(lambda k:(k.drawPath(P(inn),pt('#2a070c')),k.save(),k.clipPath(P(inn),True),k.drawPath(P(biege('M94.500 66.200C97 66.800 103 66.800 105.500 66.200L104.800 67.700C102 68.400 98 68.400 95.200 67.700Z',q0,.4)),pt('#f6efe8')),k.restore()))
+    mm=np.maximum(mask(U),mask(D));mm=mm*np.clip((5.6*q0['mx']+(.5 if frech else 0)-abs(X-100))*3,0,1);mm=blur(mm,.14)
     lines=(1+.12*noise(9,.35,2.4,1))[...,None];B.lay(mm*.86,h+.6*blur(mm,.5),(lc**2.2)*lines*np.where((Y<66.8)[...,None],.72,1.08),'skin',sh=0,sm=.12,spec=.34,gl=38)
-    B.paint(lambda k:(k.drawPath(P('M94.200 65.500C96.800 66.800 98.700 67.200 100 66.900C101.300 67.200 103.200 66.800 105.800 65.500'),pt('#3a0d14',.8,.3,bl=.1)),
-        k.drawOval(skia.Rect.MakeXYWH(97.2,68.1,3.4,.8),pt(a=.42,bl=.25)),k.drawOval(skia.Rect.MakeXYWH(97.300,60.900,1.500,.75),pt('#1c0705',.7,bl=.16)),k.drawOval(skia.Rect.MakeXYWH(101.200,60.900,1.500,.75),pt('#1c0705',.7,bl=.16)),
+    B.paint(lambda k:(k.drawPath(P(biege('M94.200 65.500C96.800 66.800 98.700 67.200 100 66.900C101.300 67.200 103.200 66.800 105.800 65.500',q0)),pt('#3a0d14',0 if frech else .8,.3,bl=.1)),
+        k.drawOval(skia.Rect.MakeXYWH(97.2,68.1+auf*.9-q0['mk']*.2,3.4,.8),pt(a=.42,bl=.25)),k.drawOval(skia.Rect.MakeXYWH(97.300,60.900,1.500,.75),pt('#1c0705',.7,bl=.16)),k.drawOval(skia.Rect.MakeXYWH(101.200,60.900,1.500,.75),pt('#1c0705',.7,bl=.16)),
         k.drawOval(skia.Rect.MakeXYWH(98.900,57.500,1.300,1.100),pt('#fff4ea',.4,bl=.3))))
+    if frech:
+        m,hh=limb([(101,68.6),(101.7,71.2),(102.3,73.9)],[2.15,2.35,2.0]);m=m*np.clip((Y-67.9)*K*.7+.5,0,1);B.lay(m,h+hh*.8-ridge([(101,68),(102.2,73.6)],.32,.7)+.05*noise(3,.6),lin('#e0606c')*(1-.25*np.clip((70-Y)/2.5,0,1))[...,None],'satin',sh=.4,sm=.14,spec=.3)
+    if c.get('mimik')=='traurig':
+        m,hh=limb([(108.9,53.6),(109.3,57),(109.5,59.4)],[.25,.55,.95]);B.lay(m*.55,h+hh,c['_skin']*1.15+.05,'gem',sh=.25,sm=.1,spec=.8,gl=30);B.paint(lambda k:(k.drawCircle(109.15,59,.3,pt(a=.95)),k.drawPath(P('M108.900 53.600Q109 56 109.300 58'),pt(a=.4,w=.25,bl=.08))))
 def ohr(B,c,elf=False):
     for s in(-1,1):
         if elf:pts,rs=[(100+s*19,55),(100+s*23,49),(100+s*30,41),(100+s*37,33)],[2.2,3.4,2.4,.5]
@@ -646,15 +676,31 @@ def render(i,ziel,k):
     kopfraum(1);ohr(B,c,c['ex']=='elf');gesicht(B,c,np.random.default_rng(n));vorne(B,c,n);kopfraum(0);schmuck(B,c,bh);kopfraum(1)
     if c['ex']=='elf':ohr(B,c,True)
     kopf(B,c);B.save(f'{ziel}/{c["id"]}.webp')
+def kopfbild(i,k,mimik):
+    init(k);c=dict(F[i]);n=c['_n']=100+i*37;c['_skin']=skincol(c,n);c['_metal']=np.array(c.get('_m',[.6,.6,.6]));c['mimik']=mimik;B=Bild();bm,bh=koerper()
+    kopfraum(1);ohr(B,c,c['ex']=='elf');gesicht(B,c,np.random.default_rng(n));vorne(B,c,n);kopfraum(0);schmuck(B,c,bh);kopfraum(1);kopf(B,c);return B
+def mimiken(i,ziel,k):
+    """Ausdrücke als durchsichtige Auflage: nur was sich vom normalen Gesicht unterscheidet"""
+    from scipy.ndimage import maximum_filter as mf
+    A=kopfbild(i,k,None)
+    for m in('suess','traurig','frech','leblos'):
+        B=kopfbild(i,k,m);d=np.abs(B.c-A.c).max(-1)>.006;d=blur(mf(d.astype(np.float32),int(1.6*K)),.45);B.a=np.clip(d*1.3,0,1)*np.clip(A.a*20-19,0,1);B.c=B.c*B.a[...,None];B.save(f'{ziel}/{F[i]["id"]}-{m}.webp')
 def blinzeln(i,ziel,k):
     """durchsichtiges Bild nur mit geschlossenen Lidern, liegt über der Figur"""
     init(k);c=dict(F[i]);n=c['_n']=100+i*37;c['_skin']=skincol(c,n);c['zu']=1;B=Bild();kopfraum(1);c['_skin']=skincol(c,n) if 0 else c['_skin'];gesicht(B,c,np.random.default_rng(n))
     m=np.zeros_like(X)
     for s in(-1,1):d=((X-100-s*9.3)/7.6)**2+((Y-49.5)/4.9)**2;m=np.maximum(m,np.clip((1-d)*3.2,0,1))
     B.a=B.a*m;B.c=B.c*m[...,None];B.save(f'{ziel}/{c["id"]}-zu.webp')
+def outfits(i,ziel,k):
+    """Skins: Nachtkleid und Goldrüstung (Gesicht und Haare bleiben, damit die Mimik-Auflagen passen)"""
+    alt=dict(F[i]);rot=alt['id'] in('nyx','morana','vespera','leyla')
+    for name,neu in(('nacht',dict(a='#6a1026' if rot else '#1b1836',b='#34101e' if rot else '#2c2462',gem='#ff3a5a' if rot else '#8a6cff',top='corset',bot='gown',coat='#2a1016' if rot else '#241c4c')),
+                    ('gold',dict(a='#e9b23a',b='#8a2a1e' if alt['id']=='solenne' else '#f1c65a',gem='#ff4a3a' if alt['id']!='solenne' else '#3fd0ff',top='armor',bot='plates',_m=[.95,.58,.16],coat='#8a1c2a'))):
+        F[i]={**alt,**neu,'id':alt['id']+'-'+name};render(i,ziel,k)
+    F[i]=alt
 if __name__=='__main__':
     from multiprocessing import Pool
     fn=render
-    if sys.argv[1]=='blinzeln':fn=blinzeln;sys.argv.pop(1)
+    if sys.argv[1] in('blinzeln','mimiken','outfits'):fn=globals()[sys.argv[1]];sys.argv.pop(1)
     z,k,*w=sys.argv[1:];os.makedirs(z,exist_ok=True);ids=[i for i,c in enumerate(F) if not w or c['id'] in w]
     with Pool(min(len(ids),os.cpu_count())) as p:p.starmap(fn,[(i,z,float(k)) for i in ids],1)
