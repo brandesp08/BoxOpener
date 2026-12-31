@@ -1,5 +1,5 @@
 """Dorf: python3 tools/dorf.py img [land|bau|monster|figuren] [id ...]
-bau-NAME.webp Gebäude, geruest.webp, mon-NAME.webp Monster, dorf.jpg Landschaft (2000x900),
+bau-NAME.webp Gebäude, geruest.webp, mon-NAME.webp Monster, welt.webp Inselkarte,
 ID[-nacht|-gold]-dorf.webp Heldin zum Laufen und Bauen (Aufbau siehe figur)"""
 import sys,os,math,random,re
 import numpy as np,skia
@@ -220,40 +220,86 @@ def astra(v,z):
     h.farben(next(c for c in h.F if c['id']=='sira'),'');h.C.update(HT='#efbd9c',HS='#cf8570',HL='#ffe8d6',SL='#a85444',INK='#5a2a3c',nail='#6fb8f0',G=('#6a3c14','#f0b840','#fff0b0'),cuff='',top='',gem='#5fe4fa');f=h.ASTRA[v]
     for q,s_ in((520,-1),(600,1)):aus.paste(leinwand(60,160,FA,lambda:(h.k.scale(.9,.9),h.k.translate(-84 if s_<0 else -116,-195),bein(s_,f[0])),30,8),(q,0))
     aus.paste(hammerarm(f,True,.9),(680,0));aus.paste(hammerarm(f,False,.9),(800,0));aus.save(f'{z}/astra{s}-dorf.webp',quality=88,method=5)
-# ------------------------------------------------ Landschaft
+# ------------------------------------------------ Bauteile für die Inselkarte
+def haus_farbe(dachfarbe,wand,tuerf,laden):
+    def f():
+        fuss(220);mauer(P((-74,2),(-74,-24),(74,-24),(74,2)),-76,-26,76,2,'#a8a0a0',10);d=P((-74,-24),(-74,-104),(74,-104),(74,-24));h.k.drawPath(path(d),pt('#fff',sh=lg(-74,-104,74,-20,mix(wand,'#ffffff',.4),wand,mix(wand,'#4a2a40',.3))));kante(d);[balken(*q,6) for q in((-74,-24,74,-24),(-74,-104,74,-104),(-74,-24,-74,-104),(74,-24,74,-104),(-24,-24,-24,-104),(24,-24,24,-104),(-74,-64,-24,-64),(24,-64,74,-64))]
+        mauer(P((-58,-150),(-58,-196),(-38,-196),(-38,-150)),-58,-196,-38,-150,'#b0785a',7);dach(P((-94,-98),(-66,-170),(66,-170),(94,-98)),-94,-170,94,-98,dachfarbe,10);h.k.save();h.k.translate(0,-104);bretter(P((-17,0),(-17,-22),(0,-42),(17,-22),(17,0)),-17,-42,17,0,mix(wand,'#8a5a34',.4),6);fenster(0,-6,12,15);giebel(0,-18,36,26,dachfarbe,5,6);h.k.restore();tuer(0,2,30,54,tuerf);fenster(-49,-32,20,22,laden=laden);fenster(49,-32,20,22,laden=laden);busch(-84,5,14,bl=['#ff9ac0','#fff0f4']);busch(84,5,14,bl=['#ffd24a']);gras(-96,96)
+    return f
+def steinhaus():
+    fuss(240);mauer(P((-84,2),(-84,-128),(84,-128),(84,2)),-86,-130,86,2,'#c4b8c0',12);mauer(P((-90,-62),(-90,-72),(90,-72),(90,-62)),-90,-72,90,-62,'#e0d4d8',10);mauer(P((46,-170),(46,-226),(68,-226),(68,-170)),46,-226,68,-170,'#a890a0',8);dach(P((-104,-122),(-72,-196),(72,-196),(104,-122)),-104,-196,104,-122,'#3a5a9a',11);h.k.save();h.k.translate(0,-128);[(mauer(P((x-15,0),(x-15,-24),(x,-42),(x+15,-24),(x+15,0)),x-15,-42,x+15,0,'#c4b8c0',8),fenster(x,-6,12,16),giebel(x,-20,32,24,'#3a5a9a',5,6)) for x in(-44,44)];h.k.restore();tuer(0,2,36,58,'#7a3a6a');[fenster(x,-24,20,28,True) for x in(-54,54)];[fenster(x,-84,18,24,True) for x in(-54,0,54)];[stoff(f'M{x-6} -66H{x+6}V-40L{x} -34L{x-6} -40Z','#c0305a',w=.8) for x in(-27,27)];busch(-94,5,15,bl=['#ff9ac0','#ffd24a']);busch(94,5,15,bl=['#c08aff','#fff0f4']);gras(-104,104)
+def feld():
+    d='M-104 -168C-60 -176 60 -176 104 -168C110 -120 110 -50 104 0C60 7 -60 7 -104 0C-110 -50 -110 -120 -104 -168Z';h.k.drawPath(path(d),pt('#fff',sh=lg(0,-170,0,0,'#a8744a','#7a4a2c')));kante(d,'#4a2a18',1.6)
+    for r in range(7):
+        y=-146+r*23;linie(f'M-100 {y+4}Q0 {y+8} 100 {y+4}','#4a2a18',5,.55,1)
+        for i in range(17):
+            x=-94+i*11.7+R.uniform(-1.5,1.5);l=R.uniform(15,20)
+            for q in(-2.5,0,2.5):linie(f'M{x} {y+5}Q{x+q*.4} {y-l*.5} {x+q} {y-l}',R.choice(('#e8b83a','#d89a2a','#b8a83a')),1.2);h.k.drawOval(skia.Rect.MakeLTRB(x+q-1.7,y-l-5,x+q+1.7,y-l+2),pt('#fff',sh=lg(x+q-2,y-l,x+q+2,y-l,'#fff0a0','#f0b83a','#a8701a')))
+def block(art):
+    """Mauerstück 32 breit, 32 tief: Oberseite und Vorderseite, Boden vorn bei y=0"""
+    def f():
+        if art=='holz':
+            for y,dk in((-22,.25),(0,0)):
+                for i in range(4):
+                    x=-16+i*8+4;hh=40+(i*7+int(y))%5;c=mix(R.choice(('#a8703c','#9a6434','#b87c44')),'#2a1008',dk);d=P((x-4.2,y),(x-4.2,y-hh),(x,y-hh-8),(x+4.2,y-hh),(x+4.2,y));h.k.drawPath(path(d),pt('#fff',sh=lg(x-4,0,x+4,0,mix(c,'#ffffff',.3),c,mix(c,'#1a0808',.5))));linie(f'M{x-4} {y-hh}L{x} {y-hh-8}','#ffe6b8',1,.8);kante(d,w=1)
+                balken(-16,y-28,16,y-28,3.4,'#7a4a28')
+        else:
+            h.k.drawRect(skia.Rect.MakeLTRB(-16,-72,16,-40),pt('#fff',sh=lg(0,-72,0,-40,'#dcd2e0','#b8acc0')));[linie(q,'#6a5a78',.7,.6) for q in('M-16 -61H16','M-16 -50H16','M-4 -72V-61','M7 -61V-50','M-9 -50V-40')];mauer(P((-16,0),(-16,-42),(16,-42),(16,0)),-16,-42,16,0,'#b4aabc',10.5)
+            for y in(-66,-40):[mauer(P((x,y),(x,y-10),(x+9,y-10),(x+9,y)),x,y-10,x+9,y,'#cfc4d8',10) for x in(-15,6)]
+    return f
+def ecke(art):
+    def f():
+        if art=='holz':
+            for y in(-22,0):[balken(x,y,x,y-66,7,'#8a5a34') for x in(-14,14)]
+            bretter(P((-20,-52),(-20,-70),(20,-70),(20,-52)),-20,-70,20,-52,'#a8703c',8);giebel(0,-84,44,24,'#c89040',5,7);balken(-16,-70,-16,-88,3);balken(16,-70,16,-88,3)
+        else:mauer(P((-20,2),(-20,-80),(20,-80),(20,2)),-20,-80,20,2,'#bcb2c4',11);mauer(P((-24,-76),(-24,-90),(24,-90),(24,-76)),-24,-90,24,-76,'#d4cadc',7);fenster(0,-40,9,14,True);dach(P((-28,-88),(0,-134),(28,-88)),-28,-134,28,-88,'#3a6ac0',8);flagge(0,-130,18,'#ffd43b')
+    return f
+def tor(art):
+    def f():
+        c='#8a5230' if art=='holz' else '#6a4430';bretter(P((-16,0),(-16,-46),(16,-46),(16,0)),-16,-46,16,0,c,6.4);[metall(f'M-16 {y}H16',2,('#1a1420','#6a6a80','#c0c0d8')) for y in(-10,-36)];balken(-16,-47,16,-47,5)
+    return f
+def b_laub(c):
+    def f():
+        h.k.drawOval(skia.Rect.MakeLTRB(-40,-8,46,9),pt('#1a2040',.32,bl=4));stoff('M-9 2C-5 -20 -6 -40 -10 -56H12C6 -38 7 -18 13 2Z','#7a4a30',w=1.2);[busch(a,b,q,mix(c,d,.25)) for a,b,q,d in((-24,-44,28,'#1a4030'),(26,-46,28,'#103030'),(0,-70,34,'#a0e060'),(-6,-50,28,'#80c050'))]
+    return f
+def b_tanne():
+    h.k.drawOval(skia.Rect.MakeLTRB(-38,-7,46,8),pt('#1a2040',.32,bl=4));stoff('M-6 2V-22H6V2Z','#6a4028',w=1)
+    for j in range(5):b=44-j*8;yy=-14-j*25;stoff(f'M0 {yy-44}C{b*.4} {yy-18} {b*.8} {yy-6} {b} {yy}C{b*.6} {yy+7} {b*.4} {yy} {b*.2} {yy+8}C0 {yy+2} {-b*.2} {yy+8} {-b*.3} {yy+3}C{-b*.6} {yy+8} {-b*.8} {yy+3} {-b} {yy}C{-b*.8} {yy-6} {-b*.4} {yy-18} 0 {yy-44}Z',mix('#2f7a50','#8ac070',j*.07),w=1)
+def b_palme():
+    h.k.drawOval(skia.Rect.MakeLTRB(-30,-6,40,7),pt('#1a2040',.3,bl=4));stoff('M-6 2C-8 -30 -2 -60 8 -92L15 -90C8 -60 4 -30 7 2Z','#a8744a',w=1.2);[linie(f'M{-6+i*1.6} {-8-i*10}H{7+i*.7}','#5a3418',1,.6) for i in range(8)]
+    for i,a in enumerate((200,235,270,305,340,170,10)):
+        r=math.radians(a);x,y=46*math.cos(r),30*math.sin(r)
+        stoff(f'M11 -92Q{11+x*.7} {-104+y} {11+x} {-84+y+14}Q{11+x*.55} {-90+y*.8} 11 -88Z',R.choice(('#4aa04a','#3a8a44','#6ab84a')),w=1)
+    [h.k.drawCircle(x,y,4.6,pt('#fff',sh=rg(x-1,y-1,5,'#b87a4a','#5a3018'))) for x,y in((6,-86),(14,-84),(10,-80))]
+def stumpf():h.k.drawOval(skia.Rect.MakeLTRB(-16,-5,18,6),pt('#1a2040',.3,bl=2));stoff('M-11 3L-9 -14H9L12 3Z','#7a4a30',w=1);h.k.drawOval(skia.Rect.MakeLTRB(-9.500,-19,9.500,-10),pt('#e0b078'));[h.k.drawOval(skia.Rect.MakeLTRB(-q,-14.5-q*.45,q,-14.5+q*.45),pt('#8a5428',.8,.8)) for q in(3,6)]
+def fels():
+    h.k.drawOval(skia.Rect.MakeLTRB(-40,-9,46,10),pt('#1a2040',.32,bl=4))
+    for d,c in(('M-36 4L-40 -22L-22 -46L2 -40L8 4Z','#9a92a8'),('M-4 5L-8 -34L12 -58L34 -38L40 4Z','#aca4b8'),('M-22 7L-18 -14L4 -22L18 -8L16 7Z','#beb6c8')):stoff(d,c,w=1.5,verlauf=.55)
+    [weich(q,'#ffffff',.4,1.2) for q in('M-36 -20L-22 -42L-8 -38L-26 -20Z','M-4 -34L12 -54L20 -46L4 -30Z')]
+for n_,c_ in(('rot',('#c8503a','#fbeed4','#3a8a7a','#4a9a6a')),('blau',('#3a78b8','#f4ecdc','#a84a3a','#d8a040')),('gruen',('#4a9060','#f8e4c0','#6a4a9a','#c05a4a')),('lila',('#8a50b0','#f6e8e4','#3a7a9a','#e0b050'))):BAU['haus-'+n_]=(haus_farbe(*c_),230,215)
+BAU.update({'steinhaus':(steinhaus,250,245),'feld':(feld,230,195),'wand-holz':(block('holz'),36,92),'wand-stein':(block('stein'),36,92),'ecke-holz':(ecke('holz'),60,130),'ecke-stein':(ecke('stein'),64,168),'tor-holz':(tor('holz'),36,66),'tor-stein':(tor('stein'),36,66),'baum1':(b_laub('#4a9a48'),130,130),'baum2':(b_laub('#7aa83a'),130,130),'baum3':(b_tanne,110,185),'baum4':(b_palme,130,150),'stumpf':(stumpf,44,36),'fels':(fels,100,80)})
+# ------------------------------------------------ Inselkarte von oben: 84x84 Felder zu 32
 def land(z):
-    import szene as S,tempfile
+    """welt.webp (2688x2688) und welt.txt: je Feld ~ Wasser, . Sand, g Wiese, w Wald, f Fels"""
+    import szene as S
     from scipy.ndimage import gaussian_filter as gf
-    d=tempfile.mkdtemp();S.palme=lambda *a:None;S.strand(d);q=np.asarray(Image.open(d+'/strand.jpg').resize((2000,1111),3)).astype(np.float32)/255;W,H=2000,900;im=np.zeros((H,W,3),np.float32);hz=290;im[:hz]=q[622-hz:622];ys=622+(np.arange(130)/130)**1.2*200
-    im[hz:hz+130]=q[ys.astype(int)];y,x=np.mgrid[0:H,0:W].astype(np.float32);n=S.fbm(H,W,9,14,6,3);n2=S.fbm(H,W,60,60,4,5);n3=S.fbm(H,W,3,6,3,11);ufer=372+16*np.sin(x/190+.6)+9*np.sin(x/71)+14*(n3-.5);t=np.clip((y-ufer)/(H-372),0,1)
-    c=lambda s:np.array([int(s[i:i+2],16)/255 for i in(1,3,5)],np.float32);sand=c('#ecc994')*(.86+.28*n2[...,None]);g=c('#b8c85a')*(1-t[...,None]**.5)+c('#4a9040')*t[...,None]**.5;g=g*(.62+.42*n[...,None]+.34*n2[...,None]);g=g*(1-.12*(n3[...,None]>.5))
-    weg=lambda yy,b,s:np.exp(-(np.abs(y-(yy+16*np.sin(x/230+s)+20*(n3-.5)))/b)**4)
-    p=np.maximum(weg(640,36,0),weg(862,30,2)*.9)
-    for X in(300,860,1330,1700):p=np.maximum(p,np.exp(-(np.abs(x-(X+18*np.sin(y/40)))/27)**4)*(y>640)*(y<865))
-    p=np.clip((p-.35-(n2-.5)*.9)*3.2,0,1)[...,None];erde=c('#d8a874')*(.7+.36*n2[...,None]+.2*n[...,None]);g=g*(1-p)+erde*p
-    m=np.clip((y-ufer)/1.5,0,1)[...,None];m2=np.clip((y-ufer-22-26*n2)/10,0,1)[...,None];im=im*(1-m)+(sand*(1-m2)+g*m2)*m
-    li=np.exp(-((x-900)/900)**2)*np.exp(-((y-330)/330)**2);im=im*(1+.0*li[...,None])+li[...,None]*c('#ff9a5a')*.16*m;im[...]*=(1-.22*np.clip((y-760)/140,0,1))[...,None]
-    a=(np.clip(np.dstack([im,np.ones((H,W))]),0,1)*255).astype(np.uint8);sf=skia.Surface(W,H);k=h.k=sf.getCanvas();k.drawImage(skia.Image.fromarray(a.copy(),skia.kRGBA_8888_ColorType),0,0);R.seed(9);p=p[...,0];u=ufer[0]
-    def baum(X,Y,s):
-        k.save();k.translate(X,Y);k.scale(s,s);k.drawOval(skia.Rect.MakeLTRB(-56,-8,66,12),pt('#1a2040',.35,bl=5));stoff('M-9 2C-5 -20 -6 -40 -10 -56H12C6 -38 7 -18 13 2Z','#7a4a30',w=1.2);[busch(a,b,q,cc) for a,b,q,cc in((-26,-44,30,'#3a8a44'),(28,-46,30,'#2f7a40'),(0,-72,36,'#4a9a48'),(-6,-50,30,'#56a84c'))];k.restore()
-    def tanne(X,Y,s):
-        k.save();k.translate(X,Y);k.scale(s,s);k.drawOval(skia.Rect.MakeLTRB(-40,-6,48,9),pt('#1a2040',.35,bl=4));stoff('M-6 2V-22H6V2Z','#6a4028',w=1)
-        for j in range(5):b=44-j*8;yy=-14-j*25;stoff(f'M0 {yy-44}C{b*.4} {yy-18} {b*.8} {yy-6} {b} {yy}C{b*.6} {yy+7} {b*.4} {yy} {b*.2} {yy+8}C0 {yy+2} {-b*.2} {yy+8} {-b*.3} {yy+3}C{-b*.6} {yy+8} {-b*.8} {yy+3} {-b} {yy}C{-b*.8} {yy-6} {-b*.4} {yy-18} 0 {yy-44}Z',mix('#2f7a50','#8ac070',j*.07),w=1)
-        k.restore()
-    B=[]
-    for _ in range(9000):
-        X,Y=R.uniform(0,W),R.uniform(400,900);i=min(H-1,int(Y)),int(X)
-        if Y>u[i[1]]+42 and p[i]<.3:B.append((Y,X))
-    for Y,X in sorted(B):l=4+9*(Y-400)/500*R.uniform(.6,1.3);linie(f'M{X} {Y}Q{X+R.uniform(-1,1)} {Y-l*.6} {X+R.uniform(-4,4)} {Y-l}',R.choice(('#5a9a3a','#8ac050','#3a7a34','#a8cc5a')),.7+(Y-400)/700,.75)
-    for _ in range(330):
-        X,Y=R.uniform(0,W),R.uniform(430,892);i=min(H-1,int(Y)),int(X)
-        if Y>u[i[1]]+50 and p[i]<.05:blume(X,Y,1.6+3.4*(Y-400)/500,R.choice(('#fff4f8','#ffd24a','#ff8ab0','#c8a0ff','#ff7a5a')),5,R.random()*6)
-    for _ in range(90):
-        X,Y=R.uniform(0,W),R.uniform(600,890);q=R.uniform(2,6)
-        if p[min(H-1,int(Y)),int(X)]>.5:k.drawOval(skia.Rect.MakeLTRB(X-q,Y-q*.6,X+q,Y+q*.6),pt('#fff',sh=lg(X-q,Y-q,X+q,Y+q,'#fff0dc','#a08a88')));k.drawOval(skia.Rect.MakeLTRB(X-q,Y-q*.6,X+q,Y+q*.6),pt('#5a3a3a',.6,.6))
-    bs=[(tanne,X+R.uniform(-9,9),436+R.uniform(0,16),R.uniform(.5,.72)) for X in(24,74,120,318,560,596,1212,1452,1690,1986)]+[(baum,X,446+R.uniform(0,12),R.uniform(.55,.75)) for X in(180,350,640,1180,1420,1500,1960)];[f(X,Y,s) for f,X,Y,s in sorted(bs,key=lambda q:q[2])]
-    [(k.save(),k.translate(X,Y),busch(0,0,q,'#4a9a44',R.sample(['#ff8ab0','#ffd24a','#fff0f4','#c08aff'],2)),k.restore()) for X,Y,q in((30,760,26),(66,772,18),(1970,800,24),(1010,900,20),(380,742,14),(1900,560,16),(690,760,15),(1310,750,14))]
-    Image.fromarray(sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)[...,:3]).save(f'{z}/dorf.jpg',quality=86,optimize=True)
+    N=84;W=N*32;q=lambda c,s,o=6:S.fbm(W,W,c,c,o,s);y,x=np.mgrid[0:W,0:W].astype(np.float32);x=x/W*2-1;y=y/W*2-1;c=lambda s:np.array([int(s[i:i+2],16)/255 for i in(1,3,5)],np.float32);ss=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))
+    n1,n2,n3,n4=q(5,21),q(14,5),q(90,8,4),q(260,3,3);r=np.sqrt(x*x*1.02+y*y*1.06);hh=(.80-r)*1.25+(n1-.5)*.95*ss(.35,.9,r)+(n2-.5)*.14
+    berg=np.exp(-((x-.46)**2+(y+.50)**2)/.030)+.9*np.exp(-((x-.60)**2+(y+.30)**2)/.014)+.7*np.exp(-((x+.62)**2+(y-.28)**2)/.012);bh=berg*(.65+.9*n2)+.10*(n3-.5);B=ss(.42,.50,bh)*(hh>.06)
+    wald=ss(.50,.56,q(7,33)+.10*ss(.35,.7,r)-.35*ss(.36,.22,r))*(hh>.11)*(B<.3)
+    t=ss(-.42,0,hh);im=c('#0f5f8c')*(1-t[...,None])+c('#3fc4c4')*t[...,None];im=im*(.92+.16*n2[...,None]);wv=np.sin((hh*95+n2*5))*ss(-.16,-.01,hh);im+=.05*np.clip(wv,0,1)[...,None]
+    sa=c('#f0d29a')*(.88+.14*n3[...,None]+.12*n4[...,None]);k=ss(-.003,.003,hh)[...,None];im=im*(1-k)+sa*k;nass=np.exp(-((hh-.012)/.012)**2)[...,None];im=im*(1-.22*nass*k);sch=np.exp(-((hh+.006+.012*(n3-.5))/.0065)**2)[...,None];im=im*(1-.85*sch)+.85*sch;sch=np.exp(-((hh+.04+.02*(n3-.5))/.005)**2)[...,None]*.45;im=im*(1-sch)+sch
+    g=c('#8cc152')*(.70+.24*n2[...,None]+.22*n3[...,None]+.20*n4[...,None]);g=g*(1-.16*(n1[...,None]>.52));g2=c('#4c8f43')*(.66+.3*n3[...,None]+.35*n4[...,None]);w=wald[...,None];g=g*(1-w)+g2*w;k=ss(.075,.095,hh+.05*(n3-.5))[...,None];im=im*(1-k)+g*k
+    f=gf(bh,2);gx,gy=np.gradient(f,axis=1)*110,np.gradient(f,axis=0)*110;li=np.clip(.72-gx*.9-gy*.9,.25,1.35)[...,None];fe=(c('#a49cae')*(.72+.4*n3[...,None]))*li;sn=ss(.86,.98,bh+.2*(n3-.5))[...,None];fe=fe*(1-sn)+np.array([.95,.97,1.])*li**.5*sn;k=B[...,None];im=im*(1-k)+fe*k;kan=np.exp(-((bh-.45)/.022)**2)[...,None]*(hh>.06)[...,None];im=im*(1-.35*kan)
+    a=(np.clip(np.dstack([im,np.ones((W,W))]),0,1)*255).astype(np.uint8);sf=skia.Surface(W,W);h.k=sf.getCanvas();h.k.drawImage(skia.Image.fromarray(a.copy(),skia.kRGBA_8888_ColorType),0,0);R.seed(9);wiese=(hh>.12)&(B<.1)
+    for _ in range(26000):
+        X,Y=R.uniform(4,W-4),R.uniform(12,W-4);i=int(Y),int(X)
+        if wiese[i]:l=R.uniform(4,8);linie(f'M{X} {Y}Q{X} {Y-l*.6} {X+R.uniform(-3,3)} {Y-l}',R.choice(('#5a9a3a','#a0cc58','#4a8434') if wald[i]<.5 else('#2f6a34','#5a9a48','#3a7a3a')),1,.7)
+    for _ in range(1500):
+        X,Y=R.uniform(4,W-4),R.uniform(4,W-4);i=int(Y),int(X)
+        if wiese[i] and n1[i]>.47:blume(X,Y,R.uniform(1.8,3),R.choice(('#fff4f8','#ffd24a','#ff8ab0','#c8a0ff')),5,R.random()*6)
+    Image.fromarray(sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)[...,:3]).save(f'{z}/welt.webp',quality=80,method=5)
+    m=lambda v:v.reshape(N,32,N,32).mean((1,3));H,b,wa=m(hh),m(B),m(wald);print(*(''.join('~' if H[j,i]<.008 else 'f' if b[j,i]>.3 else '.' if H[j,i]<.09 else 'w' if wa[j,i]>.5 else 'g' for i in range(N)) for j in range(N)),sep='\n',file=open(f'{z}/welt.txt','w'))
 def arbeit(a):
     art,n,z=a
     if art=='land':land(z)

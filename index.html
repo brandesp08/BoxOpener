@@ -157,13 +157,15 @@ button .coin{box-shadow:0 0 0 2px #8a5a08;margin-right:.35em}
 .kaps.auf{animation:none}.kaps.auf .o{animation:weg .6s cubic-bezier(.2,.8,.4,1) forwards}.kaps.auf .u{animation:runter .6s ease-in forwards}
 @keyframes weg{to{transform:translate(38%,-85%) rotate(70deg);opacity:0}}@keyframes runter{25%{transform:scale(1.08,.9)}to{transform:translateY(35%);opacity:0}}
 .pulls.sk:not(.one){align-items:flex-start}.pulls.sk:not(.one) .pull{width:min(124px,29%)}.pulls.sk:not(.one) .pull div{padding:7px 2px}.pulls.sk:not(.one) b{font-size:14.5px}.pull .kopf{border-radius:0;background:none}.pull .kopf img{width:348%}
-#dorf{background:linear-gradient(#2f6b3a,#1d4a35);color:#fff}#dcv{display:block;width:100%;height:clamp(330px,56dvh,640px);touch-action:pan-y;cursor:grab;background:#7ab84a}#dcv:focus-visible{outline-offset:-4px;box-shadow:none}
+#dorf{background:linear-gradient(#2f6b3a,#1d4a35);color:#fff}#dcv{display:block;width:100%;height:clamp(330px,56dvh,640px);touch-action:none;cursor:grab;background:#2a8fae}#dcv:focus-visible{outline-offset:-4px;box-shadow:none}
 #dorf .in{padding-block:14px 26px}#dorf h2{font-size:26px;margin-top:18px}#dorf p{margin:6px 0 10px;max-width:62ch}
 .dtafel{background:#fff;color:var(--ink);border-radius:18px;padding:14px 16px;display:grid;gap:10px}.dzeile{display:flex;justify-content:space-between;gap:4px 14px;flex-wrap:wrap}.dzeile b{font:400 20px/1.1 "Lilita One",sans-serif}
 .dinfo{display:flex;flex-wrap:wrap;gap:4px 18px}.dtafel .bar{margin:0}#dRuf{background:var(--coral);color:var(--ink);box-shadow:0 4px 0 #b83e2c}#dRuf:disabled{background:#cfe3e1;box-shadow:0 4px 0 #a9c5c3}
 #dorf .wahl .kopf{background:radial-gradient(circle at 50% 35%,#fff7,#fff0 70%),#4f9a5c}#navDorf img{width:46px;margin:auto}
 @media(max-width:640px){#navDorf img{width:38px}}@media(max-width:400px){#nav .in{gap:2px;padding-inline:8px}#nav button{font-size:13px}}
-main#dorf{padding-top:0}#dorf:not([hidden])~#msg{bottom:auto;top:calc(66px + env(safe-area-inset-top,0px))}
+main#dorf{padding-top:0}#dKarte{position:relative}#dName{position:absolute;left:12px;bottom:12px;padding:5px 12px;border-radius:10px;background:#073f47d9;color:var(--sun);font:400 17px/1.2 "Lilita One",sans-serif;pointer-events:none}
+#dZoom{position:absolute;right:10px;bottom:12px;display:grid;gap:8px}#dZoom button{width:44px;height:44px;padding:0;font-size:24px;border-radius:12px;background:#fff;box-shadow:0 3px 0 #0004;display:grid;place-items:center}#dZoom svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#dorf:not([hidden])~#msg{bottom:auto;top:calc(66px + env(safe-area-inset-top,0px))}
 </style>
 </head>
 <body>
@@ -173,7 +175,7 @@ main#dorf{padding-top:0}#dorf:not([hidden])~#msg{bottom:auto;top:calc(66px + env
 </section>
 <main id="chars" hidden><div class="in"><div class="head"><h2 id="count">Charaktere</h2><div class="seg" id="seg" role="group" aria-label="Stufen pro Kauf"><button data-n="1">1 Stufe</button><button data-n="10">10</button><button data-n="0">Max</button></div></div><div id="list"></div></div></main>
 <main id="skins" hidden><div class="in"><section class="auto" id="auto"><img src="img/automat.webp" width="640" height="840" alt="" draggable="false"><div><h2>Skin-Automat</h2><p id="skinInfo"></p><div id="skinOdds"></div><div class="buy"><button data-skin="1"></button><button data-skin="5"></button></div></div></section><section class="garde" id="garde" aria-label="Garderobe"></section></div></main>
-<main id="dorf" hidden><canvas id="dcv" tabindex="0" role="img" aria-label="Dein Dorf: Heldinnen bauen und kämpfen gegen Monster. Mit den Pfeiltasten verschieben."></canvas><div class="in"><section class="dtafel"><div class="dzeile" id="dBau"></div><div class="bar"><i id="dBar"></i></div><div class="dinfo" id="dInfo"></div><button id="dRuf"></button></section><h2 id="dZahl"></h2><p>Tippe Heldinnen an, die bauen und das Dorf verteidigen sollen. Sie bauen auch weiter, wenn du weg bist. Bei einem Angriff kannst du Monster selbst antippen.</p><div class="wahl" id="dWahl" role="group" aria-label="Heldinnen für das Dorf"></div></div></main>
+<main id="dorf" hidden><div id="dKarte"><canvas id="dcv" tabindex="0" role="img" aria-label="Dein Dorf: Heldinnen bauen und kämpfen gegen Monster. Mit den Pfeiltasten verschieben, mit Plus und Minus zoomen."></canvas><b id="dName"></b><div id="dZoom"><button id="dPlus" aria-label="Näher heran">+</button><button id="dMinus" aria-label="Weiter weg">−</button><button id="dMitte" aria-label="Zur Baustelle" title="Zur Baustelle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6"/></svg></button></div></div><div class="in"><section class="dtafel"><div class="dzeile" id="dBau"></div><div class="bar"><i id="dBar"></i></div><div class="dinfo" id="dInfo"></div><button id="dRuf"></button></section><h2 id="dZahl"></h2><p>Tippe Heldinnen an, die auf der Insel leben sollen. Sie entscheiden selbst, wo sie Häuser und Mauern bauen, und machen auch weiter, wenn du weg bist. Bei einem Angriff kannst du Monster selbst antippen.</p><div class="wahl" id="dWahl" role="group" aria-label="Heldinnen für das Dorf"></div></div></main>
 <footer><div class="in"><p>Nur Spielgeld, kein Echtgeld. Alle Heldinnen sind erwachsen. Der Spielstand liegt in diesem Browser; Heldinnen arbeiten bis zu 8 Stunden weiter, wenn du weg bist.</p><button class="calm" id="saveBtn">Spielstand sichern</button></div></footer>
 <nav id="nav" aria-label="Bereiche"><div class="in"><button data-tab="kisten"><span id="navBox" aria-hidden="true"></span>Kisten</button><button data-tab="chars"><span id="navFig" aria-hidden="true"></span>Charaktere</button><button data-tab="skins"><span id="navSkin" aria-hidden="true"><img src="img/kapsel1.webp" width="300" height="300" alt=""></span>Skins</button><button data-tab="dorf"><span id="navDorf" aria-hidden="true"><img src="img/bau-huette.webp" width="336" height="259" alt=""></span>Dorf</button></div></nav>
 <dialog id="open"><div class="dlg" id="openIn"></div></dialog>
@@ -229,12 +231,12 @@ const MIMIK=[['','Normal','<path d="M8 10v1M16 10v1M8.500 16h7"/>'],['suess','S�
 const KAT=[{n:'Gesicht',p:72,r:1,ids:['suess','traurig','frech','leblos']},{n:'Nachtkleid',p:18,r:2,ids:['nacht']},{n:'Goldrüstung',p:10,r:3,ids:['gold']}];
 const OUT=[['','Original'],['nacht','Nachtkleid'],['gold','Goldrüstung']],SKINS=KAT.flatMap(k=>k.ids);
 const skName=s=>(MIMIK.find(m=>m[0]===s)||OUT.find(o=>o[0]===s))[1],hat=(id,s)=>S.own[id]?.sk?.includes(s);
-const KEY='lagune-heldinnen-1',fresh=()=>({gold:100,own:{mira:{l:1,d:0}},opened:[0,0,0],star:'mira',dorf:{t:['mira'],n:0,p:0,w:1},at:Date.now()});
+const KEY='lagune-heldinnen-1',fresh=()=>({gold:100,own:{mira:{l:1,d:0}},opened:[0,0,0],star:'mira',dorf:{t:['mira'],n:0,p:0,w:1,s:1+Math.random()*2e9|0},at:Date.now()});
 let gw='mira',S=fresh(),mode=1,busy=false,tab='kisten';
 const go=t=>{if(tab==='dorf'&&t!=='dorf')dorf.ab();tab=['chars','skins','dorf'].includes(t)?t:'kisten';$('dorf').hidden=tab!=='dorf';if(tab==='dorf')dorf.auf();$('stage').hidden=tab!=='kisten';$('chars').hidden=tab!=='chars';$('skins').hidden=tab!=='skins';if(tab==='skins'){gw=S.star;garderobe()}document.querySelectorAll('#nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)};
 const clean=o=>{const f=fresh(),num=(v,d)=>Number.isFinite(+v)&&+v>=0?+v:d;if(!o||typeof o!=='object'||!o.own)return f;f.gold=num(o.gold,0);f.at=num(o.at,Date.now());
  for(const c of H){const q=o.own[c.id];if(q)f.own[c.id]={l:Math.max(1,Math.floor(num(q.l,1))),d:Math.min(30,Math.floor(num(q.d,0))),sk:SKINS.filter(s=>Array.isArray(q.sk)&&q.sk.includes(s))};const e=f.own[c.id];if(q){if(KAT[0].ids.includes(q.m)&&e.sk.includes(q.m))e.m=q.m;if(q.k&&OUT.some(x=>x[0]===q.k)&&e.sk.includes(q.k))e.k=q.k}}
- f.opened=BOXES.map((_,i)=>Math.floor(num(o.opened?.[i],0)));if(f.own[o.star])f.star=o.star;const D=o.dorf||{};f.dorf={t:Array.isArray(D.t)?[...new Set(D.t)].filter(i=>f.own[i]).slice(0,5):[f.star],n:Math.min(120,Math.floor(num(D.n,0))),p:num(D.p,0),w:Math.min(999,Math.max(1,Math.floor(num(D.w,1))))};return f};
+ f.opened=BOXES.map((_,i)=>Math.floor(num(o.opened?.[i],0)));if(f.own[o.star])f.star=o.star;const D=o.dorf||{};f.dorf={t:Array.isArray(D.t)?[...new Set(D.t)].filter(i=>f.own[i]).slice(0,5):[f.star],s:Math.floor(num(D.s,0))%4294967296||f.dorf.s,n:Math.floor(num(D.n,0)),p:num(D.p,0),w:Math.min(999,Math.max(1,Math.floor(num(D.w,1))))};f.dorf.n=Math.min(f.dorf.n,plan5(f.dorf.s).length);return f};
 const MS=[10,25,50,75,100,150,200,300,400,500],mult=l=>2**MS.filter(x=>l>=x).length;
 const inc=(c,o=S.own[c.id])=>o?c.inc*o.l*mult(o.l)*(1+o.d*.5)*(1+S.dorf.n*.05):0;
 const MAXS=30;
@@ -425,109 +427,184 @@ function tick(){
  set(q('inc'),coin+fmt(inc(c))+' /s');set(q('lv'),`Stufe ${o.l}${nx?`, doppelt ab ${nx}`:', voll ausgebaut'}`);e.querySelector('.bar i').style.width=(nx?(o.l-pv)/(nx-pv)*100:100)+'%';const u=q('up');set(u,`+${n} Stufe${n>1?'n':''}: ${fmt(p)}`);u.disabled=S.gold<p});
  document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===mode))}
 /* ---------- Dorf ---------- */
-// Bauplan: [Bild, Name, x, Boden-y, Breite, Höhe, Arbeit in Sekunden für eine Heldin mit Tempo 1]
-const BAUTEN=[['feuer','Lagerfeuer',860,800,200,120,40],['huette','Strohhütte',330,618,240,185,90],['brunnen','Brunnen',1125,822,160,170,160],['garten','Garten',560,828,240,140,260],['turm','Wachturm',115,618,180,350,400],['markt','Marktstand',1480,822,210,150,600],['haus','Fachwerkhaus',1515,618,250,235,900],['schmiede','Schmiede',1775,618,250,260,1300],['muehle','Windmühle',545,618,190,250,1800],['statue','Heldinnenstatue',290,826,150,190,2500],['taverne','Taverne',1240,618,280,215,3500],['schloss','Schloss',880,618,420,400,6000]];
-const DMAX=BAUTEN.length*10,MOND=['schleim','krabbe','fleder','pilz'],MGR={schleim:[130,90],krabbe:[180,125],fleder:[190,115],pilz:[130,120],golem:[270,265],krake:[290,260]};
-const dStufe=i=>Math.floor(S.dorf.n/BAUTEN.length)+(i<S.dorf.n%BAUTEN.length?1:0),dArbeit=(n=S.dorf.n)=>BAUTEN[n%BAUTEN.length][6]*(1+Math.floor(n/BAUTEN.length))**1.6;
+// Inselkarte aus tools/dorf.py: 84x84 Felder zu 32, je Feld ~ Wasser, . Sand, g Wiese, w Wald, f Fels (Lauflängen)
+const KN=84,FE=32,KARTE='638~2.8~1.72~5.1~9.67~2.1g6.1g1w2g2w3.60~7.3g1.4g7w3.49~3.5~8.7g9w1g2.48~6.3~2.13g10w1g2.45~3.2g7.13g10w1g3.41~6.1g3w3g3w13g5w5f1g1.41~5.4g4w1g4w13g3w8f1.39~3.1g3.4g9w13g3w9f38~3.4g1w4g9w7g2w4g2w9f2.36~5.2g9w1g8w3g4w3g2w10f4.31~7.15w1g15w14f1.29~9.1g7w4g3w4g11w1g14f1.29~9.9w9g13w14f1.28~9.1g9w9g13w14f2.26~1.2~1.1~4.1g9w10g13w14f3.27~1.3~2.1g10w10g13w16f2.23~1.7~1.1g9w11g14w16f2.30~1.1g9w11g15w15f1g2.29~1.9w12g15w2g14f2.29~1.9w12g16w3g12f2.28~2.9w14g15w3g11f1w5.24~1.1g8w17g14w3g9f3w5.22~2.9w22g7w5g9f4w4.21~2.3g6w24g5w7g7f5w1g3.21~2.1w3g4w26g4w6g3w4f6w1g3.20~2.2w35g3w3g14w1g4.20~1.1g1w37g19w6.18~2.2w37g18w1g6.17~2.2w42g14w3.2~1.18~1.1g2w44g11w1g2.22~1.3w39g1w4g10w1g3.21~2.3w42g11w1g4.21~2.3w39g12w1g4.23~2.5w37g12w1g2.25~2.5w38g12w2.25~1.1g5w38g12w2.24~2.1g5w38g12w2.23~3.2g4w38g11w1g1.24~5.4w37g10w3g1.24~6.4w36g10w2g2.28~2.1g3w36g10w2g1.29~2.1g3w7g2w26g12w1.30~1.3f1g1w6g3w2g2w21g12w1g1.29~2.4f1g2w4g2w2g4w18g5w10g1.23~1.5~1.5f1g14w17g4w11g1.28~2.6f1g15w16g4w10g2.27~3.1g5f1g17w28g2.26~3.2g5f18w28g2.26~3.4g1f2g18w27g3.26~3.7g18w26g3.29~2.5g20w23g5.30~1.5g18w23g3.35~1.3g19w22g3.37~1.1g20w2g1w14g2w3g2.38~1.1g20w3g4w10g4w1g1.39~2.1g2w2g2.1g14w1g5w6g7w2.40~12.18w3g9w2.46~6.29w1g2.47~2.1~2.1g28w2.52~2.25w1g4.52~2.1g18w5g5.53~3.15w4g6.56~3.1g13w1g9.57~3.1g13w1g5.2~1.58~3.14w1g4.62~3.15w3.63~3.1g14w2.64~3.2g13w2.64~3.3g12w2.64~6.3w2g1.1g5w2.65~5.3g5.4g2.67~13.2g1.74~7.1w1g1.75~9.76~7.40~'.replace(/(\d+)(\D)/g,(_,n,c)=>c.repeat(n)),X0=36,Y0=38;
+// Bauwerke: Name, Bildbreite, Bildhöhe, Größe auf der Karte, versperrt den Weg, Spruch
+const BW={feuer:['Lagerfeuer',200,120,.5,0,'Hier gründen wir unser Dorf!'],huette:['Hütte',240,185,.5,1,'Hier kommt eine Hütte hin!'],haus:['Haus',230,215,.5,1,'Ein Haus würde hier passen!'],steinhaus:['Steinhaus',250,245,.48,1,'Dieses Haus wird aus Stein!'],brunnen:['Brunnen',160,170,.5,0,'Wir brauchen Wasser!'],garten:['Garten',240,140,.5,0,'Blumen für unser Dorf!'],feld:['Weizenfeld',230,195,.52,0,'Hier wächst bald Weizen!'],turm:['Wachturm',180,350,.42,1,'Von hier sehen wir Monster!'],markt:['Marktstand',210,150,.52,1,'Zeit für einen Markt!'],schmiede:['Schmiede',250,260,.46,1,'Ich brauche eine Schmiede!'],muehle:['Windmühle',190,250,.5,1,'Der Wind ist gut hier!'],statue:['Statue',150,190,.52,1,'Eine Statue von uns!'],taverne:['Taverne',280,215,.46,1,'Eine Taverne muss her!'],schloss:['Schloss',420,400,.42,1,'Jetzt bauen wir ein Schloss!']};
+const WAND=['Holzmauer','Steinmauer','Große Steinmauer','Königsmauer'],MOND=['schleim','krabbe','fleder','pilz'],MGR={schleim:[130,90],krabbe:[180,125],fleder:[190,115],pilz:[130,120],golem:[270,265],krake:[290,260]};
+const zufall=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const feld=(x,y)=>x<0||y<0||x>=KN||y>=KN?'~':KARTE[y*KN+x];
+// Der ganze Bauplan ergibt sich aus der Zufallszahl des Dorfs: jedes Dorf wächst anders
+let planS=null,planL=null;
+function plan5(s){
+ if(planS===s)return planL;planS=s;const r=zufall(s),Z=[[0,0]],da=new Set(['0,0']),L=[];
+ const frei=(i,j)=>{for(let y=0;y<6;y++)for(let x=0;x<6;x++)if(!'gw'.includes(feld(X0+5*i+x,Y0+5*j+y)))return false;return true},wert={};
+ while(Z.length<42){let b=null,w=1e9;for(const[i,j]of Z)for(const[a,c]of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){const k=a+','+c;if(da.has(k)||!frei(a,c))continue;const q=wert[k]??=Math.hypot(a,c)+r()*1.5;if(q<w){w=q;b=[a,c]}}if(!b)break;da.add(b.join());Z.push(b)}
+ const misch=a=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},farbe=()=>'-'+['rot','blau','gruen','lila'][r()*4|0];
+ const typ=[],von=[0,6,14,26,42],T=[['feuer','huette','brunnen',...misch(['huette','feld','huette'])],misch(['huette','markt','haus','garten','haus','schmiede','haus','feld']),misch(['taverne','haus','muehle','feld','haus','haus','brunnen','turm','haus','garten','haus','statue']),misch(['haus','haus','haus','haus','haus','haus','haus','feld','feld','garten','markt','muehle','turm','taverne','brunnen','haus'])];
+ T.forEach((t,e)=>{for(let c=von[e];c<Math.min(von[e+1],Z.length);c++){typ[c]=t[c-von[e]];L.push({a:'bau',c,t:typ[c],f:farbe()})}
+  if(e===1)typ.forEach((q,c)=>{if(q==='huette'){typ[c]='haus';L.push({a:'bau',c,t:'haus',f:farbe(),um:1})}});if(e===2){typ[0]='schloss';L.push({a:'bau',c:0,t:'schloss',um:1})}
+  L.push({a:'wand',e,m:e?'stein':'holz',...ring(Z.slice(0,von[e+1]))})});
+ let hn=0;typ.forEach((q,c)=>{if(q==='haus'&&hn++%2){typ[c]='steinhaus';L.push({a:'bau',c,t:'steinhaus',um:1})}});for(const l of[2,3])typ.forEach((q,c)=>L.push({a:'stufe',c,t:q,l}));
+ L.Z=Z;const A=['Perlen','Stern','Palmen','Muschel','Sonnen','Mond','Korallen','Wellen','Rosen','Kristall'],B=['heim','hafen','burg','tal','feld','stein','bucht','hain'];L.name=A[r()*A.length|0]+B[r()*B.length|0];return planL=L}
+// Mauer: alle Linienfelder, die an Dorf und Wildnis grenzen, samt vier Toren
+function ring(Z){
+ const da=new Set(Z.map(z=>z.join())),alle=new Map;for(const[i,j]of Z)for(let y=0;y<6;y++)for(let x=0;x<6;x++)if(x%5===0||y%5===0)alle.set((5*i+x)+','+(5*j+y),[5*i+x,5*j+y]);
+ const W=[];for(const[x,y]of alle.values()){const an=[];for(const i of x%5?[Math.floor(x/5)]:[x/5-1,x/5])for(const j of y%5?[Math.floor(y/5)]:[y/5-1,y/5])an.push(da.has(i+','+j));if(an.includes(false)){const l=(a,b)=>alle.has(a+','+b);W.push({x:X0+x,y:Y0+y,ecke:x%5===0&&y%5===0&&an.filter(q=>q).length%2===1})}}
+ const mx=W.reduce((a,w)=>a+w.x,0)/W.length,my=W.reduce((a,w)=>a+w.y,0)/W.length;W.sort((a,b)=>Math.atan2(a.y-my,a.x-mx)-Math.atan2(b.y-my,b.x-mx));
+ const sp=Z.filter(z=>z[0]===0).map(z=>z[1]),ze=Z.filter(z=>z[1]===0).map(z=>z[0]),G=[];
+ for(const o of[2,3])G.push([o,5*Math.max(...sp)+5,0,1],[o,5*Math.min(...sp),0,-1],[5*Math.max(...ze)+5,o,1,0],[5*Math.min(...ze),o,-1,0]);
+ const tor=G.map(([x,y,a,b])=>({x:X0+x,y:Y0+y,a,b}));for(const t of tor){const w=W.find(q=>q.x===t.x&&q.y===t.y);if(w)w.tor=1}return{W,tor}}
+const dPlan=()=>plan5(S.dorf.s),dMax=()=>dPlan().length,dName=n=>{const p=dPlan()[n];return!p?'':p.a==='wand'?WAND[p.e]:BW[p.t][0]+(p.a==='stufe'?' Stufe '+p.l:'')};
+const dArbeit=(n=S.dorf.n)=>(20+14*n)*(dPlan()[n]?.a==='wand'?1.6:1);
 const kraft=id=>{const o=S.own[id],c=H.find(x=>x.id===id);return(1+c.r*.5)*(1+o.d*.1)*(1+Math.log10(o.l)*.6)},dTempo=()=>S.dorf.t.reduce((a,id)=>a+1+H.find(c=>c.id===id).r*.15+S.own[id].d*.05,0),dKraft=()=>S.dorf.t.reduce((a,id)=>a+kraft(id),0);
-// baut s Sekunden weiter und gibt die fertigen Gebäude zurück
-function dorfZeit(s){const D=S.dorf,v=dTempo(),f=[];while(v&&s>0&&D.n<DMAX){const r=dArbeit()-D.p;if(s*v>=r){s-=r/v;f.push(D.n);D.n++;D.p=0}else{D.p+=s*v;s=0}}return f}
+// baut s Sekunden weiter und gibt die fertigen Bauwerke zurück
+function dorfZeit(s){const D=S.dorf,v=dTempo(),f=[],m=dMax();while(v&&s>0&&D.n<m){const r=dArbeit()-D.p;if(s*v>=r){s-=r/v;f.push(D.n);D.n++;D.p=0}else{D.p+=s*v;s=0}}return f}
 const dorf=(()=>{
- const cv=$('dcv'),x=cv.getContext('2d'),B={},bild=n=>{let b=B[n];if(!b){b=B[n]=new Image;b.src='img/'+n;}return b.complete&&b.naturalWidth?b:null};
- let W=0,Ho=0,Z=1,cam=860,frei=0,t=0,wt=25,F=[],M=[],P=[],G=[],welle=0,wz=0,bann='',bt=0,wackel=0;
- const lauf=(a,X,Y,v,dt)=>{const dx=X-a.x,dy=Y-a.y,d=Math.hypot(dx,dy);if(d<4){a.geht=0;return true}const s=Math.min(d,v*dt);a.x+=dx/d*s;a.y+=dy/d*s;a.geht=1;a.ph+=dt*v/15;if(Math.abs(dx)>3)a.dir=dx<0?1:-1;return false};
- const platz=()=>BAUTEN[S.dorf.n%BAUTEN.length],holz=()=>[425,718,1003,1300,1665].reduce((a,q)=>Math.abs(q-platz()[2])<Math.abs(a-platz()[2])?q:a),sy=y=>.30+.09*(y-600)/260;
- const teil=o=>{if(P.length<260)P.push({t:0,L:1,g:0,vx:0,vy:0,r:4,...o})},text=(X,Y,s,c,g=22)=>teil({x:X,y:Y,vy:-46,txt:s,c,r:g,L:1.1});
- const funken=(X,Y,n,c)=>{if(!ruhig)for(let i=0;i<n;i++)teil({x:X,y:Y,vx:R(-120,120),vy:R(-190,-30),g:460,r:R(2,5),c:c[i%c.length],L:R(.4,.8)})};
- // Kamera im Kampf: Mitte zwischen Heldin und nächstem Monster
- const naechst=()=>{let d=1e9,X=cam;for(const f of F)if(!f.ko)for(const m of M){const q=Math.abs(m.x-f.x);if(q<d){d=q;X=q<W/Z?(f.x+m.x)/2:f.x}}return X};
- const jubel=()=>{const b=platz();if(!ruhig)for(let i=0;i<70;i++)teil({x:b[2]+R(-b[4]/2,b[4]/2),y:b[3]-R(20,b[5]),vx:R(-110,110),vy:R(-260,-60),g:300,r:R(4,8),eck:1,va:R(-7,7),c:['#ff6b57','#ffd43b','#2cc0bd','#fff','#ff8ad0'][i%5],L:R(1.3,2.4)})};
- const team=()=>{F=S.dorf.t.map((id,i)=>F.find(f=>f.id===id)||{id,x:860+(i-2)*70+R(-10,10),y:R(690,770),ph:R(0,6),dir:i%2?1:-1,st:'warten',z:R(.2,1.5),hp:1,ko:0,cd:0,geht:0});F.forEach((f,i)=>f.i=i)};
- const stelle=f=>{const b=platz(),s=f.i%2?1:-1;return[b[2]+s*(b[4]*.36+18+(f.i>>1)*34),Math.min(884,b[3]+14+(f.i%3)*12)]};
- const start=()=>{if(M.length||!S.dorf.t.length)return;const w=S.dorf.w,boss=w%5===0,hp=Math.max(6*1.06**(w-1),dKraft()*.9),n=boss?3:Math.min(8,2+(w>>1));M=[];welle=n;wz=75;frei=0;
-  for(let i=0;i<n;i++){const s=Math.random()<.5?-1:1,b=boss&&!i,k=b?(w%10?'golem':'krake'):MOND[Math.random()*Math.min(4,1+(w>>1))|0];M.push({k,b,x:s<0?-90-i*70:2090+i*70,y:R(690,866),hp:hp*(b?7:1),max:hp*(b?7:1),ph:R(0,6),cd:1,v:b?46:R(58,82),dir:-s,treff:0})}
-  bann=boss?`Boss-Angriff! Welle ${w}`:`Monster greifen an! Welle ${w}`;bt=2.6;panel()};
- const ende=ok=>{const w=S.dorf.w;M=[];G=[];wt=R(38,52);if(ok){const g=Math.max(30,Math.round(total()*(w%5?12:45)));S.gold+=g;S.dorf.w++;bann='Dorf verteidigt!';say(`Welle ${w} geschafft! Belohnung: ${fmt(g)} Münzen`);plus();F.forEach(f=>{f.ko=0;f.hp=1;f.st='jubel';f.z=2.2;f.geht=0});if(!ruhig)F.forEach(f=>funken(f.x,f.y-90,12,['#ffd43b','#fff','#ff8ad0']))}else{bann='Die Monster sind entkommen';F.forEach(f=>{f.hp=1;f.ko=0;f.st='warten';f.z=.5})}bt=2.4;store();panel()};
- const treffer=(m,s,c='#fff')=>{if(m.hp<=0)return;m.hp-=s;m.treff=.18;text(m.x+R(-18,18),m.y-MGR[m.k][1]*.8,fmt(Math.max(1,Math.round(s*10))),c,m.b?28:22);funken(m.x,m.y-MGR[m.k][1]*.45,6,['#fff','#ffd43b',c]);
-  if(m.hp<=0){const g=Math.max(5,Math.round(total()*(m.b?20:3)));S.gold+=g;text(m.x,m.y-MGR[m.k][1]-14,'+'+fmt(g),'#ffd43b',26);if(!ruhig)for(let i=0;i<(m.b?40:16);i++)teil({x:m.x,y:m.y-40,vx:R(-150,150),vy:R(-280,-60),g:560,r:R(5,8),c:i%2?'#ffd43b':'#c9a0ff',L:R(.7,1.3)});if(m.b)wackel=.4;M=M.filter(q=>q!==m);if(!M.length)ende(true)}};
- const fern=id=>H.find(c=>c.id===id).r>1||id==='tamsin'||id==='sira'||id==='leyla';
- const hauen=(X,Y)=>{if(!M.length)return false;let m=null,d=1e9;for(const q of M){if(q.x<20||q.x>1980)continue;const e=X==null?Math.abs(q.x-cam):Math.hypot(q.x-X,q.y-MGR[q.k][1]*.45-Y)-(q.b?90:20);if(e<d){d=e;m=q}}if(!m||(X!=null&&d>75))return false;treffer(m,dKraft()*.35,'#8af0ff');return true};
- function kampf(f,dt){
-  const m=M.filter(q=>q.x>30&&q.x<1970).sort((a,b)=>Math.hypot(a.x-f.x,a.y-f.y)-Math.hypot(b.x-f.x,b.y-f.y))[0];f.st='kampf';f.cd-=dt;if(!m){f.geht=0;f.schlag=0;return}
-  const w=fern(f.id)?250:MGR[m.k][0]*.34+26,s=f.x<m.x?-1:1,d=Math.hypot(m.x-f.x,m.y-f.y);
-  if(d>w+14){lauf(f,Math.min(1890,Math.max(110,m.x+s*w*.92)),Math.min(880,Math.max(640,m.y+(f.i-2)*9)),170,dt);f.schlag=0}else{f.geht=0;f.dir=m.x<f.x?1:-1;if(f.cd<=0){f.cd=.85;f.schlag=.32;const k=kraft(f.id);if(fern(f.id))G.push({x:f.x-f.dir*26,y:f.y-74,m,s:k,c:LEBEN[f.id]?.orb?.[2]||'#ffe08a'});else setTimeout(()=>{if(M.includes(m))treffer(m,k)},130)}}}
+ const cv=$('dcv'),x=cv.getContext('2d'),B={},bild=n=>{let b=B[n];if(!b){b=B[n]=new Image;b.src='img/'+n}return b.complete&&b.naturalWidth?b:null},GR=KN*FE,FS=.185;
+ let W=0,Ho=0,Z=0,cx=0,cy=0,frei=0,t=0,wt=30,F=[],M=[],P=[],G=[],wz=0,bann='',bt=0,wackel=0,st=null,natur=null,natS=null,wh=new Map,wf=null,pz=0;
+ const K=(a,b)=>b*KN+a,T=v=>Math.floor(v/FE);
+ const ort=c=>{const[i,j]=dPlan().Z[c];return[(X0+5*i+3)*FE,(Y0+5*j+4.35)*FE]};
+ const teil=o=>{if(P.length<240)P.push({t:0,L:1,g:0,vx:0,vy:0,r:3,...o})},text=(X,Y,s,c,g=17,L=1.1)=>teil({x:X,y:Y,vy:-24,txt:s,c,r:g,L});
+ const funken=(X,Y,n,c)=>{if(!ruhig)for(let i=0;i<n;i++)teil({x:X,y:Y,vx:R(-60,60),vy:R(-95,-15),g:230,r:R(1.2,2.8),c:c[i%c.length],L:R(.4,.8)})};
+ /* Welt */
+ function pflanzen(){natS=S.dorf.s;natur=[];const r=zufall(S.dorf.s^0x5bd1e995);for(let j=0;j<KN;j++)for(let i=0;i<KN;i++){const f=feld(i,j),q=r(),a=r(),b=r(),k=f==='w'?(q<.62?(j<34||q<.2?'baum3':q<.42?'baum1':'baum2'):0):f==='g'?(q<.05?'baum1':q<.085?'baum2':q<.097?'fels':0):f==='.'?(q<.07?'baum4':q<.08?'fels':0):f==='f'?(q<.10?'fels':0):0;if(k)natur.push({x:(i+.2+a*.6)*FE,y:(j+.35+b*.6)*FE,i,j,k,s:.44+a*.16,weg:0,tot:0})}}
+ // Zustand aus der Zahl der fertigen Werke ableiten
+ function stand(){
+  const D=S.dorf,L=dPlan();if(natS!==D.s)pflanzen();if(st&&st.n===D.n&&st.s===D.s)return st;
+  const h=[],s={n:D.n,s:D.s,h,wand:null,sperr:new Uint8Array(KN*KN),wk:new Map,weg:[]};for(let k=0;k<Math.min(D.n,L.length);k++){const p=L[k];if(p.a==='bau')h[p.c]={t:p.t,f:p.f,l:1};else if(p.a==='stufe')h[p.c].l=p.l;else s.wand=p}
+  s.p=L[D.n]||null;const raum=new Set,ge=new Set;const zell=c=>{const[i,j]=L.Z[c];for(let b=0;b<6;b++)for(let a=0;a<6;a++)raum.add(K(X0+5*i+a,Y0+5*j+b))};h.forEach((_,c)=>zell(c));if(s.p?.c!=null)zell(s.p.c);
+  for(let k=0;k<KN*KN;k++)s.sperr[k]='~f'.includes(KARTE[k])?1:0;h.forEach((g,c)=>{const[i,j]=L.Z[c];ge.add(i+','+j);if(BW[g.t][4])for(let a=1;a<5;a++)for(const b of[2,3])s.sperr[K(X0+5*i+a,Y0+5*j+b)]=2});
+  const wege=new Set;for(const c of ge){const[i,j]=c.split(',').map(Number);for(let b=0;b<6;b++)for(let a=0;a<6;a++)if(a%5===0||b%5===0){const u=5*i+a,v=5*j+b,an=[];for(const p of u%5?[Math.floor(u/5)]:[u/5-1,u/5])for(const q of v%5?[Math.floor(v/5)]:[v/5-1,v/5])an.push(ge.has(p+','+q));if(!an.includes(false))wege.add(K(X0+u,Y0+v))}}
+  if(s.wand){for(const w of s.wand.W){const k=K(w.x,w.y);s.wk.set(k,w);raum.add(k);if(!w.tor)s.sperr[k]=3;wege.delete(k)}for(const g of s.wand.tor)for(let q=-1;q<5;q++){const a=g.x+g.a*q,b=g.y+g.b*q;if('gw.'.includes(feld(a,b))){wege.add(K(a,b));raum.add(K(a,b))}}}
+  if(s.p?.a==='wand')for(const w of s.p.W)raum.add(K(w.x,w.y));
+  s.weg=[...wege].map(k=>[(k%KN+.5)*FE,(Math.floor(k/KN)+.5)*FE]);s.linie=new Path2D;s.kies=[new Path2D,new Path2D];for(const k of wege){const X=(k%KN+.5)*FE,Y=(Math.floor(k/KN)+.5)*FE;s.linie.moveTo(X,Y);s.linie.lineTo(X+.1,Y);for(const d of[1,KN])if(wege.has(k+d)){s.linie.moveTo(X,Y);s.linie.lineTo(X+(d===1?FE:0),Y+(d===1?0:FE))}if(wege.has(k+1)&&wege.has(k+KN)&&wege.has(k+KN+1)){s.linie.moveTo(X,Y);s.linie.lineTo(X+FE,Y+FE)}const z=zufall(k*7919);for(let i=0;i<5;i++){const a=X+(z()-.5)*26,b=Y+(z()-.5)*26,q=.8+z()*1.7;s.kies[i%2].moveTo(a+q,b);s.kies[i%2].ellipse(a,b,q,q*.7,0,0,7)}}for(const n of natur)n.tot=raum.has(K(n.i,n.j))||(n.k!=='baum4'&&raum.has(K(n.i,n.j-1)))?1:0;
+  wf=null;for(const f of F)f.pf=null;return st=s}
+ // Wegsuche (Breitensuche) über freie Felder
+ const vor=new Int32Array(KN*KN),reihe=new Int32Array(KN*KN),NB=[1,-1,KN,-KN];
+ function pfad(ax,ay,bx,by){const s=stand().sperr,a=K(ax,ay),b=K(bx,by);if(a===b)return[];vor.fill(-1);let i=0,n=0;reihe[n++]=b;vor[b]=b;while(i<n){const k=reihe[i++];if(k===a)break;for(const d of NB){const q=k+d;if(q<0||q>=KN*KN||vor[q]>=0||(s[q]&&q!==a))continue;vor[q]=k;reihe[n++]=q}}if(vor[a]<0)return null;const p=[];let k=a;while(k!==b){k=vor[k];p.push(k)}return p}
+ function lauf(a,X,Y,v,dt){const u=K(T(X),T(Y));if(a.zk!==u||!a.pf){a.zk=u;a.pf=pfad(T(a.x),T(a.y),T(X),T(Y))||[]}
+  let gx=X,gy=Y;if(a.pf.length>1){const k=a.pf[0];gx=(k%KN+.5)*FE+(a.i-2)*3;gy=(Math.floor(k/KN)+.6)*FE+(a.i-2)*2}const dx=gx-a.x,dy=gy-a.y,d=Math.hypot(dx,dy),s=v*dt;
+  if(d<=s+2){if(a.pf.length>1){a.pf.shift();return false}a.x=X;a.y=Y;a.geht=0;return true}a.x+=dx/d*s;a.y+=dy/d*s;a.geht=1;a.ph+=dt*v/7;if(Math.abs(dx)>2)a.dir=dx<0?1:-1;return false}
+ /* Bautrupp */
+ const mitte=()=>{const s=stand();if(!s.p)return[(X0+3)*FE,(Y0+3)*FE];if(s.p.a==='wand'){const w=s.p.W[wandK(s.p)];return[(w.x+.5)*FE,(w.y+1)*FE]}return ort(s.p.c)},wandK=p=>Math.min(p.W.length-1,Math.floor(S.dorf.p/dArbeit()*p.W.length));
+ const team=()=>{const m=mitte();F=S.dorf.t.map((id,i)=>F.find(f=>f.id===id)||{id,x:m[0]+(i-2)*22,y:m[1]+R(14,34),ph:R(0,6),dir:i%2?1:-1,st:'warten',z:R(.2,1.5),hp:1,ko:0,cd:0,geht:0});F.forEach((f,i)=>f.i=i)};
+ const stelle=f=>{const s=stand();if(s.p.a!=='wand'){const o=ort(s.p.c),q=f.i%2?1:-1;return[o[0]+q*(26+(f.i>>1)*15),o[1]+8+(f.i%3)*4]}
+  const n=s.p.W.length,w=s.p.W[(wandK(s.p)+f.i*2)%n],m=[(X0+3),(Y0+3)];let b=null,g=1e9;for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const k=K(w.x+a,w.y+c);if(s.sperr[k]||s.p.W.some(v=>v.x===w.x+a&&v.y===w.y+c))continue;const d=Math.hypot(w.x+a-m[0],w.y+c-m[1]);if(d<g){g=d;b=[w.x+a,w.y+c]}}return b?[(b[0]+.5)*FE,(b[1]+.7)*FE]:[(w.x+.5)*FE,(w.y+1.4)*FE]};
+ const quelle=f=>{const s=stand(),m=mitte(),stein=s.p&&(s.p.m==='stein'||s.p.t==='steinhaus'||s.p.t==='schloss')&&f.i%2;let b=null,g=1e9;for(const n of natur){if(n.tot||n.weg>0||n.wer&&n.wer!==f||(n.k==='fels')!==!!stein)continue;const d=Math.hypot(n.x-m[0],n.y-m[1])+Math.hypot(n.x-f.x,n.y-f.y)*.4;if(d<g){g=d;b=n}}return b};
+ const weiter=f=>{if(f.baum)f.baum.wer=null;f.baum=null};
  function arbeit(f,dt){
-  if(S.dorf.n>=DMAX){f.z-=dt;if(f.st==='gehen'){if(lauf(f,f.zx,f.zy,60,dt)){f.st='winken';f.z=R(2,5)}}else if(f.z<0){f.st='gehen';f.zx=R(200,1800);f.zy=R(655,870)}return}
-  if(f.st==='warten'||f.st==='jubel'||f.st==='kampf'||f.st==='gehen'||f.st==='winken'){f.geht=0;f.z-=dt;if(f.z<0||f.st==='kampf'){f.st=Math.random()<.6?'holen':'hin';f.zx=null}}
-  else if(f.st==='holen'){if(lauf(f,holz()+(f.i%2?1:-1)*(66+f.i*8),846+(f.i%3)*8,120,dt)){f.st='heben';f.z=.7}}
-  else if(f.st==='heben'){f.z-=dt;if(f.z<0)f.st='tragen'}
-  else if(f.st==='tragen'||f.st==='hin'){const q=stelle(f);if(lauf(f,q[0],q[1],f.st==='tragen'?92:120,dt)){f.st='bauen';f.z=R(5,11);f.dir=q[0]>platz()[2]?1:-1;if(!ruhig)for(let i=0;i<6;i++)teil({x:f.x,y:f.y,vx:R(-40,40),vy:R(-30,-6),r:R(5,10),c:'#e8d0a8',o:.5,L:.7})}}
-  else if(f.st==='bauen'){const q=stelle(f);if(Math.hypot(q[0]-f.x,q[1]-f.y)>30){f.st='hin';return}f.z-=dt;const a=(t*2.1+f.i*.37)%1;if(a<(f.la??0))funken(f.x-f.dir*32,f.y-44,4,['#ffd43b','#e8b070','#fff']);f.la=a;if(f.z<0)f.st=Math.random()<.75?'holen':'warten',f.z=1.5}}
+  const s=stand();if(!s.p){f.z-=dt;if(f.st==='gehen'){if(lauf(f,f.gx,f.gy,34,dt)){f.st='winken';f.z=R(2,5)}}else if(f.z<0){const w=s.weg[Math.random()*s.weg.length|0];f.st='gehen';[f.gx,f.gy]=w}return}
+  if(f.st==='warten'||f.st==='jubel'||f.st==='kampf'||f.st==='gehen'||f.st==='winken'){f.geht=0;f.z-=dt;if(f.z<0||f.st==='kampf'){weiter(f);f.baum=Math.random()<.7?quelle(f):null;f.st=f.baum?'holen':'hin';if(f.baum)f.baum.wer=f}}
+  else if(f.st==='holen'){const n=f.baum;if(!n||n.tot){weiter(f);f.st='hin';return}const q=f.x<n.x?-1:1;if(lauf(f,n.x+(f.seite??=q)*15,n.y+3,62,dt)){f.dir=f.seite>0?1:-1;f.seite=null;f.st='hacken';f.z=2.6}}
+  else if(f.st==='hacken'){const n=f.baum;f.z-=dt;const a=(t*2.1+f.i*.37)%1;if(a<(f.la??0)&&n){n.wack=.3;funken(n.x,n.y-12,4,n.k==='fels'?['#cfc4d8','#fff']:['#6ab84a','#d8a060'])}f.la=a;if(f.z<0){f.stein=n?.k==='fels';if(n&&!f.stein){n.weg=80;n.fall=.8;n.fd=f.dir;funken(n.x,n.y-30,8,['#6ab84a','#4a9a48'])}weiter(f);f.st='tragen'}}
+  else if(f.st==='tragen'||f.st==='hin'){const q=stelle(f);if(lauf(f,q[0],q[1],f.st==='tragen'?46:62,dt)){f.st='bauen';f.z=R(6,12);const m=mitte();f.dir=Math.abs(q[0]-m[0])<8?(f.i%2?1:-1):q[0]>m[0]?1:-1;if(!ruhig)for(let i=0;i<4;i++)teil({x:f.x,y:f.y,vx:R(-20,20),vy:R(-15,-3),r:R(3,6),c:'#e8d0a8',o:.5,L:.7})}}
+  else if(f.st==='bauen'){const q=stelle(f);if(Math.hypot(q[0]-f.x,q[1]-f.y)>(s.p.a==='wand'?52:16)){f.st='hin';return}f.z-=dt;const a=(t*2.1+f.i*.37)%1;if(a<(f.la??0))funken(f.x-f.dir*16,f.y-24,3,['#ffd43b','#e8b070','#fff']);f.la=a;if(f.z<0){f.st='warten';f.z=0}}}
+ /* Angriffe */
+ const wandHp=()=>stand().wand?.m==='stein'?9:5,steht=k=>{const s=stand();return s.wk.has(k)&&(wh.get(k)??1)>0};
+ function start(){if(M.length||!S.dorf.t.length)return;const w=S.dorf.w,boss=w%5===0,hp=Math.max(6*1.06**(w-1),dKraft()*.9),n=boss?3:Math.min(8,2+(w>>1)),sand=[];for(let k=0;k<KN*KN;k++)if(KARTE[k]==='.')sand.push(k);wh=new Map;wf=null;wz=110;frei=0;M=[];
+  const s=stand(),ok=k=>feldM()[k]<1e8,O=[];for(let v=0;v<60&&O.length<(n>4?2:1);v++){const k=sand[Math.random()*sand.length|0];if(ok(k))O.push(k)}if(!O.length)return;
+  for(let i=0;i<n;i++){const o=O[i%O.length],b=boss&&!i,k=b?(w%10?'golem':'krake'):MOND[Math.random()*Math.min(4,1+(w>>1))|0];let a=o;for(let v=0;v<12;v++){const q=o+(R(-3,4)|0)+(R(-3,4)|0)*KN;if(q>0&&q<KN*KN&&ok(q)){a=q;break}}M.push({k,b,x:(a%KN+.5)*FE,y:(Math.floor(a/KN)+.7)*FE,hp:hp*(b?7:1),max:hp*(b?7:1),ph:R(0,6),cd:1,v:b?34:R(38,50),dir:1,treff:0,q:b?.62:.42})}
+  F.forEach(f=>{weiter(f);f.pf=null});bann=boss?`Boss-Angriff! Welle ${w}`:`Monster landen! Welle ${w}`;bt=2.6;panel()}
+ // Entfernungen zur Baustelle; Mauern sind Umwege wert, Wasser und Häuser sperren
+ function feldM(){if(wf)return wf;const s=stand(),d=new Float64Array(KN*KN).fill(1e9),m=mitte(),z=K(T(m[0]),T(m[1])),q=[z];d[z]=0;for(let i=0;i<q.length&&i<60000;i++){const k=q[i];for(const e of NB){const n=k+e;if(n<0||n>=KN*KN||s.sperr[n]===1||s.sperr[n]===2)continue;const c=d[k]+(s.wk.has(n)?(s.wk.get(n).tor?5:8):1);if(c<d[n]-1e-6){d[n]=c;q.push(n)}}}return wf=d}
+ const ende=ok=>{const w=S.dorf.w;M=[];G=[];wt=R(45,60);wh=new Map;if(ok){const g=Math.max(30,Math.round(total()*(w%5?15:50)));S.gold+=g;S.dorf.w++;bann='Dorf verteidigt!';say(`Welle ${w} geschafft! Belohnung: ${fmt(g)} Münzen`);plus();F.forEach(f=>{f.ko=0;f.hp=1;f.st='jubel';f.z=2.2;f.geht=0;funken(f.x,f.y-46,12,['#ffd43b','#fff','#ff8ad0'])})}else{bann='Die Monster ziehen ab';F.forEach(f=>{f.hp=1;f.ko=0;f.st='warten';f.z=.5})}bt=2.4;store();panel()};
+ const treffer=(m,s,c='#fff')=>{if(m.hp<=0)return;const h=MGR[m.k][1]*m.q;m.hp-=s;m.treff=.18;text(m.x+R(-9,9),m.y-h*.8,fmt(Math.max(1,Math.round(s*10))),c,m.b?22:17);funken(m.x,m.y-h*.45,5,['#fff','#ffd43b',c]);
+  if(m.hp<=0){const g=Math.max(5,Math.round(total()*(m.b?20:3)));S.gold+=g;text(m.x,m.y-h-8,'+'+fmt(g),'#ffd43b',20);funken(m.x,m.y-20,m.b?36:14,['#ffd43b','#c9a0ff']);if(m.b)wackel=.4;M=M.filter(q=>q!==m);if(!M.length)ende(true)}};
+ const fern=id=>H.find(c=>c.id===id).r>1||id==='tamsin'||id==='sira'||id==='leyla';
+ const hauen=(X,Y)=>{let m=null,d=1e9;for(const q of M){const e=X==null?Math.hypot(q.x-cx,q.y-cy):Math.hypot(q.x-X,q.y-MGR[q.k][1]*q.q*.45-Y)-(q.b?50:14);if(e<d){d=e;m=q}}if(!m||(X!=null&&d>26/Math.min(1,Z)))return false;treffer(m,dKraft()*.35,'#8af0ff');return true};
+ function kampf(f,dt){
+  if(f.st!=='kampf'){f.st='kampf';f.pf=null}f.cd-=dt;const nah=M.filter(m=>m.dn<150);
+  // solange die Monster weit weg sind, sammeln sich alle am nächsten Haus
+  if(!nah.length){const m=M.reduce((a,b)=>a.dn<b.dn?a:b);f.schlag=0;f.neu=(f.neu||0)-dt;if(!f.ziel||f.neu<0){f.neu=2;const o=m.dc||mitte();f.ziel=[o[0]+(f.i-2)*22,o[1]+10]}if(lauf(f,f.ziel[0],f.ziel[1],88,dt))f.dir=m.x<f.x?1:-1;return}
+  const m=nah.reduce((a,b)=>Math.hypot(a.x-f.x,a.y-f.y)<Math.hypot(b.x-f.x,b.y-f.y)?a:b);const w=fern(f.id)?125:MGR[m.k][0]*m.q*.36+14,d=Math.hypot(m.x-f.x,m.y-f.y);
+  if(d>w+8){f.neu=(f.neu||0)-dt;const s=f.x<m.x?-1:1;if(!f.ziel||f.neu<0){f.neu=.5;f.ziel=[m.x+s*w*.5,m.y+(f.i-2)*4]}lauf(f,f.ziel[0],f.ziel[1],88,dt);f.schlag=0}
+  else{f.geht=0;f.ziel=null;f.dir=m.x<f.x?1:-1;if(f.cd<=0){f.cd=.85;f.schlag=.32;const k=kraft(f.id);if(fern(f.id))G.push({x:f.x-f.dir*13,y:f.y-38,m,s:k,c:LEBEN[f.id]?.orb?.[2]||'#ffe08a'});else setTimeout(()=>{if(M.includes(m))treffer(m,k)},130)}}}
+ function monsterZug(m,dt){
+  m.ph+=dt*(m.k==='fleder'?9:6);m.treff-=dt;m.cd-=dt;if(m.hieb>0)m.hieb-=dt;const f=F.find(q=>!q.ko&&Math.hypot(q.x-m.x,q.y-m.y)<MGR[m.k][0]*m.q*.42+20);
+  if(f){m.dir=f.x>m.x?1:-1;if(m.cd<=0){m.cd=1.1;m.hieb=.25;f.hp-=m.max*.05*(m.b?.5:1.6)/(kraft(f.id)*1.6);funken(f.x,f.y-30,5,['#ff6b57','#fff']);if(f.hp<=0){f.ko=5;f.hp=0;text(f.x,f.y-64,'Autsch!','#ffb0a0')}}return}
+  const d=feldM(),i=T(m.x),j=T(m.y),k=K(i,j);let b=k;for(const e of NB)if(d[k+e]<d[b])b=k+e;
+  if(d[k]<2.5||b===k){if(m.cd<=0){m.cd=1.2;m.hieb=.25;S.dorf.p=Math.max(0,S.dorf.p-dArbeit()*.015);funken(m.x,m.y-20,8,['#b07a44','#e8d0a8']);wackel=.12}return}
+  if(steht(b)&&!steht(k)){if(m.cd<=0){m.cd=1;m.hieb=.25;m.dir=b%KN>=i?1:-1;const r=(wh.get(b)??1)-(m.b?3:1)/wandHp();wh.set(b,r);const X=(b%KN+.5)*FE,Y=(Math.floor(b/KN)+.6)*FE;funken(X,Y-18,8,stand().wand.m==='stein'?['#cfc4d8','#8a8098']:['#b07a44','#e8d0a8']);if(r<=0){text(X,Y-44,'Durchbruch!','#ff9a80',18);wackel=.3;funken(X,Y-10,22,['#cfc4d8','#b07a44'])}}return}
+  const X=(b%KN+.5)*FE,Y=(Math.floor(b/KN)+.6)*FE,q=Math.hypot(X-m.x,Y-m.y)||1;m.x+=(X-m.x)/q*m.v*dt;m.y+=(Y-m.y)/q*m.v*dt;if(Math.abs(X-m.x)>2)m.dir=X>m.x?1:-1}
  function rechne(dt){
-  t+=dt;bt-=dt;wackel-=dt;frei-=dt;
-  if(M.length){wz-=dt;for(const m of [...M]){m.ph+=dt*(m.k==='fleder'?9:6);m.treff-=dt;m.cd-=dt;const f=F.filter(q=>!q.ko&&Math.hypot(q.x-m.x,q.y-m.y)<MGR[m.k][0]*.4+42)[0],b=platz();
-    if(f){if(m.cd<=0){m.cd=1.1;m.hieb=.25;f.hp-=m.max*.05*(m.b?.5:1.6)/(kraft(f.id)*1.6);funken(f.x,f.y-60,5,['#ff6b57','#fff']);if(f.hp<=0){f.ko=5;f.hp=0;text(f.x,f.y-125,'Autsch!','#ffb0a0')}}}
-    else if(Math.abs(m.x-b[2])<b[4]*.45&&Math.abs(m.y-b[3]-20)<40){if(m.cd<=0){m.cd=1.2;m.hieb=.25;S.dorf.p=Math.max(0,S.dorf.p-dArbeit()*.015);funken(m.x,m.y-40,8,['#b07a44','#e8d0a8']);wackel=.12}}
-    else{const X=b[2],Y=b[3]+20,d=Math.hypot(X-m.x,Y-m.y)||1;m.x+=(X-m.x)/d*m.v*dt;m.y+=(Y-m.y)/d*m.v*dt;m.dir=X>m.x?1:-1}if(m.hieb>0)m.hieb-=dt}
-   if(wz<0)ende(false)}else if(S.dorf.t.length&&(wt-=dt)<0)start();
+  t+=dt;bt-=dt;wackel-=dt;frei-=dt;const s=stand();
+  if(M.length){wz-=dt;for(const m of[...M]){monsterZug(m,dt);m.dn=1e9;for(const o of[mitte(),...s.h.map((_,c)=>ort(c))]){const q=Math.hypot(o[0]-m.x,o[1]-40-m.y);if(q<m.dn){m.dn=q;m.dc=o}}}if(wz<0)ende(false)}else if(S.dorf.t.length&&(wt-=dt)<0)start();
   for(const f of F){if(f.ko){f.geht=0;f.ko-=dt;if(f.ko<=0){f.ko=0;f.hp=1}continue}if(f.schlag>0)f.schlag-=dt;if(M.length)kampf(f,dt);else arbeit(f,dt)}
-  const ts=dStufe(4);if(ts&&M.length&&(kampf.tz=(kampf.tz||0)-dt)<0){const m=M.filter(q=>q.x>0&&q.x<1000)[0];if(m){kampf.tz=1.6;G.push({x:115,y:400,m,s:dKraft()*.25*ts**.5,c:'#ffd43b'})}}
-  for(const g of G){const X=g.m.x,Y=g.m.y-MGR[g.m.k][1]*.45,d=Math.hypot(X-g.x,Y-g.y),s=520*dt;if(d<s+12){g.weg=1;if(M.includes(g.m))treffer(g.m,g.s,g.c)}else{g.x+=(X-g.x)/d*s;g.y+=(Y-g.y)/d*s;if(!ruhig)teil({x:g.x,y:g.y,r:5,c:g.c,o:.6,L:.25})}}G=G.filter(g=>!g.weg&&M.includes(g.m));
-  if(!ruhig){if(dStufe(0)&&Math.random()<dt*5)teil({x:860+R(-14,14),y:760,vy:R(-60,-30),vx:R(-8,8),r:R(1.5,3.5),c:'#ffb84a',L:1.2});if(dStufe(7)&&Math.random()<dt*2)teil({x:1732,y:430,vy:-24,vx:R(4,14),r:R(8,14),c:'#e8e0ee',o:.35,L:2.6})}
+  s.h.forEach((h,c)=>{if(h.t!=='turm'||!M.length)return;h.cd=(h.cd||0)-dt;if(h.cd>0)return;const o=ort(c),m=M.find(m=>Math.hypot(m.x-o[0],m.y-o[1])<380);if(m){h.cd=1.6;G.push({x:o[0],y:o[1]-90,m,s:dKraft()*.25,c:'#ffd43b'})}});
+  for(const g of G){const X=g.m.x,Y=g.m.y-MGR[g.m.k][1]*g.m.q*.45,d=Math.hypot(X-g.x,Y-g.y),q=270*dt;if(d<q+6){g.weg=1;if(M.includes(g.m))treffer(g.m,g.s,g.c)}else{g.x+=(X-g.x)/d*q;g.y+=(Y-g.y)/d*q;if(!ruhig)teil({x:g.x,y:g.y,r:3,c:g.c,o:.6,L:.25})}}G=G.filter(g=>!g.weg&&M.includes(g.m));
+  for(const n of natur){if(n.weg>0)n.weg-=dt;if(n.wack>0)n.wack-=dt;if(n.fall>0)n.fall-=dt}
+  if(!ruhig)s.h.forEach((h,c)=>{const o=ort(c);if(h.t==='feuer'&&Math.random()<dt*4)teil({x:o[0]+R(-5,5),y:o[1]-18,vy:R(-30,-14),r:R(1,2),c:'#ffb84a',L:1});else if((h.t==='schmiede'||h.t==='haus'||h.t==='steinhaus')&&Math.random()<dt*.5)teil({x:o[0]+(h.t==='haus'?-24:h.t==='schmiede'?-20:27),y:o[1]-(h.t==='haus'?100:112),vy:-14,vx:R(2,8),r:R(3,6),c:'#f0eaf4',o:.4,L:2.6})});
   for(const p of P){p.t+=dt;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}P=P.filter(p=>p.t<p.L);
-  if(frei<0){const v=W/Z/2,a=M.length?naechst():F.length&&S.dorf.n<DMAX?platz()[2]:cam,z=Math.min(2000-v,Math.max(v,a));cam+=ruhig?z-cam:(z-cam)*Math.min(1,dt*1.3)}}
- const hebel=(im,sp,wk,flip)=>{x.save();x.translate(59.3,sp?125:135.6*1);x.rotate(wk);if(flip)x.scale(-1,1);x.drawImage(im,flip?680:800,0,120,128,-46,-84,92.3,98.5);x.restore()};
+  // neues Werk: eine Heldin verkündet den Plan
+  if(st.ruf!==s.n){st.ruf=s.n;wf=null;if(s.p&&F.length&&!M.length){const f=F[s.n%F.length];f.sagt=s.p.a==='wand'?(s.p.e?'Wir bauen eine Mauer aus Stein!':'Wir brauchen eine Mauer!'):s.p.a==='stufe'?'Das machen wir noch schöner!':BW[s.p.t][5];f.sz=4}}for(const f of F)if(f.sz>0)f.sz-=dt;
+  if(frei<0){let a=mitte();if(M.length){let d=1e9;a=[cx,cy+20];for(const f of F)if(!f.ko)for(const m of M){const q=Math.hypot(m.x-f.x,m.y-f.y);if(q<d){d=q;a=q*Z<Math.min(W,Ho)*.9?[(f.x+m.x)/2,(f.y+m.y)/2]:[f.x,f.y]}}}else if(!s.p)a=[cx,cy+20];const v=ruhig?1:Math.min(1,dt*1.4);cx+=(a[0]-cx)*v;cy+=(a[1]-20-cy)*v}}
+ /* Zeichnen */
+ const hebel=(im,as,wk,flip)=>{x.save();x.translate(59.3,as?125:135.6);x.rotate(wk);if(flip)x.scale(-1,1);x.drawImage(im,flip?680:800,0,120,128,-46,-84,92.3,98.5);x.restore()};
  function figur(f){
-  const o=S.own[f.id];if(!o)return;const im=bild(f.id+(o.k?'-'+o.k:'')+'-dorf.webp'),s=sy(f.y)*1.12,as=f.id==='astra';x.save();x.translate(f.x,f.y);x.fillStyle='#1a103055';x.beginPath();x.ellipse(0,0,34*s*2,9*s*2,0,0,7);x.fill();
-  if(!im){x.restore();return}
-  const g=f.geht,ph=f.ph,ar=!g&&(f.st==='bauen'||f.st==='kampf'),tr=f.st==='tragen'||f.st==='heben',wi=f.st==='winken'||f.st==='jubel';
-  let hoch=g?Math.abs(Math.sin(ph))*5:Math.sin(t*2.2+f.i)*.8;if(f.st==='jubel')hoch=Math.abs(Math.sin(t*7+f.i))*26;
+  const o=S.own[f.id];if(!o)return;const im=bild(f.id+(o.k?'-'+o.k:'')+'-dorf.webp'),s=FS,as=f.id==='astra';x.save();x.translate(f.x,f.y);x.fillStyle='#1a103055';x.beginPath();x.ellipse(0,0,13,3.6,0,0,7);x.fill();if(!im){x.restore();return}
+  const g=f.geht,ph=f.ph,hau=f.st==='bauen'||f.st==='hacken',ar=!g&&(hau||f.st==='kampf'),tr=f.st==='tragen',wi=f.st==='winken'||f.st==='jubel'||(!g&&f.sz>2.5&&f.st==='warten');
+  let hoch=g?Math.abs(Math.sin(ph))*5:Math.sin(t*2.2+f.i)*.8;if(f.st==='jubel')hoch=Math.abs(Math.sin(t*7+f.i))*30;
   x.scale(f.dir*s,s);if(f.ko)x.rotate(-1.35);else if(g)x.rotate(-.05+Math.sin(ph)*.02);x.translate(-100,-318-(f.st==='jubel'?hoch:0));
   for(const q of[0,1]){x.save();x.translate(q?114.4:85.6,185.7-(g?hoch*.4:0));x.rotate(g?Math.sin(ph+q*Math.PI)*.34:0);x.drawImage(im,q?600:520,0,78,208,-30,-8,60,160);x.restore()}
-  if(f.st!=='jubel')x.translate(0,-hoch);const ohne=ar||tr||wi;x.drawImage(im,ohne?260:0,0,260,419,0,0,200,322.3);
+  if(f.st!=='jubel')x.translate(0,-hoch);x.drawImage(im,ar||tr||wi?260:0,0,260,419,0,0,200,322.3);
   if(o.m||f.ko){const mi=bild(f.id+'-'+(f.ko?'leblos':o.m)+'.webp');if(mi)as?x.drawImage(mi,10,0,180,262.8):x.drawImage(mi,0,0,200,292)}
-  if(ar){let wk=-.35;if(f.st==='bauen'){const a=(t*2.1+f.i*.37)%1;wk=a<.65?-.1-a*.3+.55*Math.sin(a*4.8):-.3-(a-.65)/.35*1.35}else if(f.schlag>0)wk=.35-Math.sin((1-f.schlag/.32)*Math.PI*.9)*2;hebel(im,as,wk,true)}
-  else if(tr){hebel(im,as,.12,false);if(f.st==='tragen'||f.z<.35){x.save();x.translate(62,52);x.rotate(-.12);for(const[dy,c]of[[9,'#8a5428'],[0,'#b8783c'],[-9,'#d09250']]){x.fillStyle=c;x.strokeStyle='#4a2816';x.lineWidth=2;x.beginPath();x.roundRect(-70,dy-5,140,10,4);x.fill();x.stroke()}x.restore()}}
+  if(ar){let wk=-.35;if(hau){const a=(t*2.1+f.i*.37)%1;wk=a<.65?-.1-a*.3+.55*Math.sin(a*4.8):-.3-(a-.65)/.35*1.35}else if(f.schlag>0)wk=.35-Math.sin((1-f.schlag/.32)*Math.PI*.9)*2;hebel(im,as,wk,true)}
+  else if(tr){hebel(im,as,.12,false);x.save();x.translate(62,52);x.rotate(-.12);x.strokeStyle='#3a2030';x.lineWidth=3;for(const[a,b,c,d,r]of f.stein?[[-46,-14,46,34,12],[-20,-38,50,34,12]]:[[-80,4,160,13,6],[-80,-8,160,13,6],[-80,-20,160,13,6]]){x.fillStyle=f.stein?'#b0a6bc':b>0?'#8a5428':b>-10?'#b8783c':'#d09250';x.beginPath();x.roundRect(a,b,c,d,r);x.fill();x.stroke()}x.restore()}
   else if(wi)hebel(im,as,Math.sin(t*9+f.i)*.28-.1,false);
-  x.restore();const oy=f.y-318*s-6;if(f.ko){x.font=`${20}px "Lilita One",sans-serif`;for(let i=0;i<3;i++){const a=t*4+i*2.1;stern(f.x+f.dir*-70+Math.cos(a)*24,f.y-52+Math.sin(a)*7,6)}}
-  else if(M.length)balk(f.x,oy,54,f.hp,'#4ade80')}
+  x.restore();if(f.ko){for(let i=0;i<3;i++){const a=t*4+i*2.1;stern(f.x+f.dir*-36+Math.cos(a)*12,f.y-27+Math.sin(a)*4,3.4)}}else if(M.length)balk(f.x,f.y-63,30,f.hp,'#4ade80')}
  const stern=(X,Y,r)=>{x.fillStyle='#ffd43b';x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;x.lineTo(X+Math.cos(a)*q,Y+Math.sin(a)*q)}x.fill()};
- const balk=(X,Y,b,a,c)=>{x.fillStyle='#073f47dd';x.beginPath();x.roundRect(X-b/2-2,Y-5,b+4,10,5);x.fill();x.fillStyle=c;x.beginPath();x.roundRect(X-b/2,Y-3,Math.max(3,b*Math.max(0,a)),6,3);x.fill()};
- function monster(m){const im=bild(`mon-${m.k}.webp`),[b,h]=MGR[m.k],q=m.b?1.05:.82,fl=m.k==='fleder'?58+Math.sin(m.ph*.6)*12:0,hu=m.k==='schleim'||m.k==='pilz'?Math.abs(Math.sin(m.ph))*14:0,st=Math.sin(m.ph*(hu?2:1))*.05;
-  x.fillStyle='#1a103055';x.beginPath();x.ellipse(m.x,m.y,b*.36*q,9*q,0,0,7);x.fill();if(im){x.save();x.translate(m.x+(m.hieb>0?m.dir*Math.sin(m.hieb*12)*22:0),m.y-fl-hu);x.rotate(m.k==='krabbe'||m.b?Math.sin(m.ph)*.05:0);x.scale(q*(1+st),q*(m.k==='fleder'?1+Math.sin(m.ph*1.6)*.14:1-st));if(m.treff>0){x.filter='brightness(1.7)';x.translate(m.dir*-6,0)}x.drawImage(im,-b/2,14-h,b,h);x.restore()}balk(m.x,m.y-fl-h*q-4,m.b?120:50,m.hp/m.max,m.b?'#ff8a1e':'#ff6b57')}
- function bau(i){const b=BAUTEN[i],l=dStufe(i),ak=S.dorf.n<DMAX&&i===S.dorf.n%BAUTEN.length,im=bild(`bau-${b[0]}.webp`),q=1+l*.006,[, ,X,Y,w,h]=b;
-  if(!l&&!ak){x.fillStyle='#a8784455';x.beginPath();x.ellipse(X,Y,w*.36,13,0,0,7);x.fill();return}
-  const a=S.dorf.p/dArbeit(),o=14;if(im){x.save();x.translate(X,Y);x.scale(q,q);if(b[0]==='feuer'&&!ruhig)x.scale(1,1+Math.sin(t*11)*.02);
-   if(!l){const hh=8+(h-8)*a;x.fillStyle='#a87844aa';x.beginPath();x.ellipse(0,0,w*.42,14,0,0,7);x.fill();x.globalAlpha=.16;x.drawImage(im,-w/2,o-h,w,h);x.globalAlpha=1;x.beginPath();x.rect(-w/2,o-hh,w,hh);x.clip()}
-   x.drawImage(im,-w/2,o-h,w,h);x.restore();
-   if(i===8&&(l||a>.8)){const fl=bild('bau-fluegel.webp');if(fl){x.save();x.translate(X,Y-172*q);x.rotate(ruhig?0:t*.7);x.drawImage(fl,-115,-115,230,230);x.restore()}}}
-  if(ak&&S.dorf.t.length){const g=bild('bau-geruest.webp'),gh=Math.min(h*.95,b[5]);if(g&&h>130){x.globalAlpha=l?.8:.95;x.drawImage(g,X-w*.46,Y+8-gh,w*.92,gh);x.globalAlpha=1}}
-  if(l>1){x.font='15px "Lilita One",sans-serif';x.textAlign='center';const s='Stufe '+l,z=x.measureText(s).width+16;x.fillStyle='#073f47e0';x.beginPath();x.roundRect(X-z/2,Y+9,z,20,10);x.fill();x.fillStyle='#ffd43b';x.fillText(s,X,Y+24)}
-  if(ak)akt=[X,Math.max(Y+22-h,Y-h*.98-6),a]}
- let akt=null;
+ const balk=(X,Y,b,a,c)=>{x.fillStyle='#073f47dd';x.beginPath();x.roundRect(X-b/2-1.2,Y-3,b+2.4,6,3);x.fill();x.fillStyle=c;x.beginPath();x.roundRect(X-b/2,Y-1.800,Math.max(2,b*Math.min(1,Math.max(0,a))),3.6,1.8);x.fill()};
+ function monster(m){const im=bild(`mon-${m.k}.webp`),[b,h]=MGR[m.k],q=m.q,fl=m.k==='fleder'?28+Math.sin(m.ph*.6)*6:0,hu=m.k==='schleim'||m.k==='pilz'?Math.abs(Math.sin(m.ph))*7:0,z=Math.sin(m.ph*(hu?2:1))*.05;
+  x.fillStyle='#1a103055';x.beginPath();x.ellipse(m.x,m.y,b*.36*q,9*q,0,0,7);x.fill();if(im){x.save();x.translate(m.x+(m.hieb>0?m.dir*Math.sin(m.hieb*12)*11:0),m.y-fl-hu);x.rotate(m.k==='krabbe'||m.b?Math.sin(m.ph)*.05:0);x.scale(q*(1+z),q*(m.k==='fleder'?1+Math.sin(m.ph*1.6)*.14:1-z));if(m.treff>0)x.translate(m.dir*-9,0);x.drawImage(im,-b/2,14-h,b,h);x.restore()}balk(m.x,m.y-fl-h*q-4,m.b?64:28,m.hp/m.max,m.b?'#ff8a1e':'#ff6b57')}
+ function haus(c,h,neu,a){
+  const[X,Y]=ort(c),z=(e,teilw)=>{const d=BW[e.t],im=bild(`bau-${e.t}${e.t==='haus'?e.f:''}.webp`),q=d[3]*(1+((e.l||1)-1)*.05),w=d[1]*q,hh=d[2]*q,u=14*q;if(!im)return;
+   if(teilw!=null){const v=(8+(d[2]-8)*teilw)*q;x.save();x.beginPath();x.rect(X-w/2,Y+u-v,w,v);x.clip()}
+   if(e.t==='feuer'&&!ruhig){x.save();x.translate(X,Y);x.scale(1,1+Math.sin(t*11)*.03);x.drawImage(im,-w/2,u-hh,w,hh);x.restore()}else x.drawImage(im,X-w/2,Y+u-hh,w,hh);if(teilw!=null)x.restore();
+   if(e.t==='muehle'&&(teilw==null||teilw>.8)){const f=bild('bau-fluegel.webp');if(f){x.save();x.translate(X,Y-172*q);x.rotate(ruhig?0:t*.7);x.drawImage(f,-115*q,-115*q,230*q,230*q);x.restore()}}
+   if(e.l>1&&teilw==null)for(let i=0;i<e.l;i++)stern(X+(i-(e.l-1)/2)*11,Y+12,5)};
+  if(h)z(h);if(neu){const d=BW[neu.t],w=d[1]*d[3],hh=d[2]*d[3];if(!h){x.fillStyle='#a87844aa';x.beginPath();x.ellipse(X,Y,w*.46,8,0,0,7);x.fill()}if(neu.a==='bau')z(neu,a);const g=bild('bau-geruest.webp');if(g&&hh>60&&S.dorf.t.length)x.drawImage(g,X-w*.44,Y+3-hh*.92,w*.88,hh*.92)}}
+ function wandT(w,m,k){const r=wh.get(k)??1,X=(w.x+.5)*FE,Y=(w.y+1)*FE;if(r<=0){x.fillStyle=m==='stein'?'#9a90a4':'#7a4a2c';for(let i=0;i<5;i++){x.beginPath();x.ellipse(X-12+i*6,Y-4-(i%2)*6,5,3.6,0,0,7);x.fill()}return}
+  if(w.tor&&!M.length)return;const a=w.tor?'tor':w.ecke?'ecke':'wand',im=bild(`bau-${a}-${m}.webp`),[b,h]=a==='tor'?[36,66]:a==='wand'?[36,92]:m==='stein'?[64,168]:[60,130];if(!im)return;const wk=r<1&&!ruhig?Math.sin(t*30)*(1-r)*1.2:0;x.drawImage(im,X-b/2+wk,Y+14-h,b,h);if(r<1)balk(X,Y-50,24,r,'#cfc4d8')}
+ const BG={baum1:[130,130],baum2:[130,130],baum3:[110,185],baum4:[130,150],fels:[100,80]};
+ function pflanze(n){if(n.weg>0&&!(n.fall>0)){const wa=n.weg<14?1-n.weg/14:0;if(wa<=0){const s=bild('bau-stumpf.webp');if(s)x.drawImage(s,n.x-11,n.y-11,22,18);return}n.gr=wa}else n.gr=1;
+  const im=bild(`bau-${n.k}.webp`);if(!im)return;const[b,h]=BG[n.k],s=n.s*n.gr*(n.k==='fels'?.8:1);if(n.fall>0||n.wack>0){x.save();x.translate(n.x,n.y);if(n.fall>0){const a=1-n.fall/.8;x.rotate(-n.fd*a*a*1.5);x.globalAlpha=Math.min(1,n.fall*4)}else x.rotate(Math.sin(n.wack*50)*.05);x.drawImage(im,-b/2*s,(14-h)*s,b*s,h*s);x.restore()}else{const v=n.k!=='fels'&&(F.some(q=>davor(n,q))||M.some(q=>davor(n,q)));if(v)x.globalAlpha=.35;x.drawImage(im,n.x-b/2*s,n.y+(14-h)*s,b*s,h*s);if(v)x.globalAlpha=1}}
+ const davor=(n,q)=>n.y>q.y&&n.y-q.y<75&&Math.abs(n.x-q.x)<(q.b?75:36);
+ function blase(f){const s=1/Math.min(1.1,Z);x.save();x.translate(f.x,f.y-68);x.scale(s,s);x.globalAlpha=Math.min(1,f.sz*2);x.font='800 13px Nunito,sans-serif';x.textAlign='center';const w=x.measureText(f.sagt).width+20;x.fillStyle='#fff';x.strokeStyle='#073f47';x.lineWidth=2;x.beginPath();x.roundRect(-w/2,-34,w,25,11);x.fill();x.stroke();x.beginPath();x.moveTo(-6,-10);x.lineTo(0,-1);x.lineTo(6,-10);x.fill();x.fillStyle='#073f47';x.fillText(f.sagt,0,-17);x.restore();x.globalAlpha=1}
+ const grenz=()=>{const mi=Math.max(W,Ho)/GR;Z=Math.min(2.4,Math.max(mi,Z));const a=W/Z/2,b=Ho/Z/2;cx=Math.min(GR-a,Math.max(a,cx));cy=Math.min(GR-b,Math.max(b,cy))};
  function male(){
-  const dpr=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w)return;if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}W=w;Ho=h;Z=Math.max(w/2000,h/(w>700?780:670));const v=w/Z/2;cam=Math.min(2000-v,Math.max(v,cam));
-  const wx=wackel>0&&!ruhig?R(-5,5):0;x.setTransform(dpr*Z,0,0,dpr*Z,(-(cam-v)+wx)*Z*dpr,(h-900*Z)*dpr);x.clearRect(-20,0,2040,900);const l=bild('dorf.jpg');if(l)x.drawImage(l,-6,0,2012,900);else{x.fillStyle='#7ab84a';x.fillRect(0,0,2000,900)}
-  akt=null;const D=[...BAUTEN.map((b,i)=>[b[3],()=>bau(i)]),[836,()=>{const q=bild('bau-holz.webp');q&&x.drawImage(q,holz()-68,790,136,54)}],...F.map(f=>[f.y,()=>figur(f)]),...M.map(m=>[m.y,()=>monster(m)])].sort((a,b)=>a[0]-b[0]);D.forEach(d=>d[1]());
-  for(const g of G){x.fillStyle=g.c;x.shadowColor=g.c;x.shadowBlur=18;x.beginPath();x.arc(g.x,g.y,8,0,7);x.fill();x.shadowBlur=0;x.fillStyle='#fff';x.beginPath();x.arc(g.x,g.y,3.6,0,7);x.fill()}
-  for(const p of P){x.globalAlpha=(p.o??1)*Math.min(1,(p.L-p.t)/p.L*2);x.fillStyle=p.c;if(p.txt){x.font=`${p.r}px "Lilita One",sans-serif`;x.textAlign='center';x.lineWidth=5;x.lineJoin='round';x.strokeStyle='#073f47';x.strokeText(p.txt,p.x,p.y);x.fillText(p.txt,p.x,p.y)}else if(p.eck){x.save();x.translate(p.x,p.y);x.rotate(p.va*p.t);x.fillRect(-p.r/2,-p.r/3,p.r,p.r*.66);x.restore()}else{x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}}x.globalAlpha=1;
-  if(akt&&!M.length)balk(akt[0],Math.max(akt[1],250),110,akt[2],'#ffd43b');
-  x.setTransform(dpr,0,0,dpr,0,0);if(bt>0&&bann){x.globalAlpha=Math.min(1,bt*2);x.font=`${Math.min(38,w/11.5)}px "Lilita One",sans-serif`;x.textAlign='center';x.lineWidth=8;x.lineJoin='round';x.strokeStyle='#073f47';x.fillStyle=bann[0]==='D'?'#ffd43b':'#ff9a80';x.strokeText(bann,w/2,h*.3);x.fillText(bann,w/2,h*.3);x.globalAlpha=1}
-  // Pfeile zeigen Monster außerhalb des Bildes
-  if(M.length){const li=M.some(m=>m.x<cam-v),re=M.some(m=>m.x>cam+v);x.fillStyle='#ff6b57';x.strokeStyle='#fff';x.lineWidth=3;for(const[a,X,s]of[[li,14,1],[re,w-14,-1]])if(a){x.beginPath();x.moveTo(X,h*.6);x.lineTo(X+s*20,h*.6-16);x.lineTo(X+s*20,h*.6+16);x.closePath();x.stroke();x.fill()}}}
+  const dpr=Math.min(2.5,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w)return;if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}W=w;Ho=h;if(!Z){Z=w>700?1.05:.85;[cx,cy]=mitte()}grenz();
+  const s=stand(),a=wackel>0&&!ruhig?R(-3,3):0,l=cx-w/Z/2,o=cy-h/Z/2,r=l+w/Z,u=o+h/Z,sicht=(X,Y,b=90,ho=190)=>X>l-b&&X<r+b&&Y>o-20&&Y<u+ho;x.setTransform(dpr*Z,0,0,dpr*Z,(-l+a)*Z*dpr,-o*Z*dpr);
+  const k=bild('welt.webp');if(k)x.drawImage(k,l,o,w/Z,h/Z,l,o,w/Z,h/Z);else{x.fillStyle='#7ab84a';x.fillRect(l,o,w/Z,h/Z)}
+  x.lineCap=x.lineJoin='round';for(const[c,q]of[['#6a8a3c66',42],['#b0824e',35],['#cda06c',30],['#d9b07c',18]]){x.strokeStyle=c;x.lineWidth=q;x.stroke(s.linie)}x.fillStyle='#a67a4a';x.fill(s.kies[0]);x.fillStyle='#efd6a8';x.fill(s.kies[1]);
+  const D=[];for(const n of natur)if(!n.tot&&sicht(n.x,n.y))D.push([n.y,pflanze,n]);const p=s.p,an=p?Math.min(1,S.dorf.p/dArbeit()):0;
+  s.h.forEach((e,c)=>{const q=ort(c);if(sicht(q[0],q[1],120))D.push([q[1],()=>haus(c,e,p?.c===c?p:null,an)])});if(p?.c!=null&&!s.h[p.c]){const q=ort(p.c);D.push([q[1],()=>haus(p.c,null,p,an)])}
+  const fertig=new Set;if(p?.a==='wand'){const n=Math.floor(an*p.W.length);for(let i=0;i<n;i++){const v=p.W[i],q=K(v.x,v.y);fertig.add(q);if(sicht(v.x*FE,v.y*FE))D.push([(v.y+1)*FE-1,()=>wandT(v,p.m,q)])}for(let i=n;i<p.W.length;i++){const v=p.W[i];if(!s.wk.has(K(v.x,v.y))&&!v.tor){x.fillStyle='#5a3a2055';x.fillRect(v.x*FE+3,v.y*FE+6,FE-6,FE-8)}}}
+  if(s.wand)for(const[q,v]of s.wk)if(!fertig.has(q)&&sicht(v.x*FE,v.y*FE))D.push([(v.y+1)*FE-1,()=>wandT(v,s.wand.m,q)]);
+  for(const f of F)D.push([f.y,figur,f]);for(const m of M)D.push([m.y,monster,m]);D.sort((a,b)=>a[0]-b[0]);for(const d of D)d[1](d[2]);
+  for(const g of G){x.fillStyle=g.c;x.shadowColor=g.c;x.shadowBlur=14;x.beginPath();x.arc(g.x,g.y,4,0,7);x.fill();x.shadowBlur=0;x.fillStyle='#fff';x.beginPath();x.arc(g.x,g.y,1.8,0,7);x.fill()}
+  for(const q of P){x.globalAlpha=(q.o??1)*Math.min(1,(q.L-q.t)/q.L*2);x.fillStyle=q.c;if(q.txt){const v=q.r/Math.min(1.2,Z);x.font=`${v}px "Lilita One",sans-serif`;x.textAlign='center';x.lineWidth=v*.24;x.lineJoin='round';x.strokeStyle='#073f47';x.strokeText(q.txt,q.x,q.y);x.fillText(q.txt,q.x,q.y)}else if(q.eck){x.save();x.translate(q.x,q.y);x.rotate(q.va*q.t);x.fillRect(-q.r/2,-q.r/3,q.r,q.r*.66);x.restore()}else{x.beginPath();x.arc(q.x,q.y,q.r,0,7);x.fill()}}x.globalAlpha=1;
+  if(p&&!M.length&&F.length){const m=mitte(),hh=p.a==='wand'?74:BW[p.t][2]*BW[p.t][3]+4;balk(m[0],m[1]-hh,58,an,'#ffd43b')}for(const f of F)if(f.sz>0&&!M.length)blase(f);
+  x.setTransform(dpr,0,0,dpr,0,0);if(bt>0&&bann){x.globalAlpha=Math.min(1,bt*2);x.font=`${Math.min(38,w/11.5)}px "Lilita One",sans-serif`;x.textAlign='center';x.lineWidth=8;x.lineJoin='round';x.strokeStyle='#073f47';x.fillStyle=bann[0]==='D'&&bann[1]==='o'?'#ffd43b':'#ff9a80';x.strokeText(bann,w/2,h*.3);x.fillText(bann,w/2,h*.3);x.globalAlpha=1}
+  // Pfeil zu Monstern außerhalb des Bildes
+  if(M.length&&!M.some(m=>sicht(m.x,m.y,0,0))){const m=M.reduce((a,b)=>Math.hypot(a.x-cx,a.y-cy)<Math.hypot(b.x-cx,b.y-cy)?a:b),e=Math.atan2(m.y-cy,m.x-cx),q=Math.min((w/2-26)/Math.abs(Math.cos(e)||1e-6),(h/2-26)/Math.abs(Math.sin(e)||1e-6));x.save();x.translate(w/2+Math.cos(e)*q,h/2+Math.sin(e)*q);x.rotate(e);x.fillStyle='#ff6b57';x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.moveTo(14,0);x.lineTo(-9,-14);x.lineTo(-9,14);x.closePath();x.stroke();x.fill();x.restore()}}
  const zeit=s=>s<60?Math.ceil(s)+' s':s<3600?Math.ceil(s/60)+' min':(s/3600).toLocaleString('de-DE',{maximumFractionDigits:1})+' Std.';
- function panel(){const D=S.dorf,b=platz(),l=dStufe(D.n%BAUTEN.length),v=dTempo();
-  set($('dBau'),D.n>=DMAX?'<b>Dein Dorf ist fertig!</b>':`<b>${l?`${b[1]} auf Stufe ${l+1}`:b[1]}</b><span>${!v?'Wähle eine Heldin':M.length?'Pause, Monster!':'fertig in '+zeit((dArbeit()-D.p)/v)}</span>`);$('dBar').style.width=(D.n>=DMAX?100:D.p/dArbeit()*100)+'%';
-  set($('dInfo'),`<span>Verdienst <b>+${D.n*5} %</b></span><span>Gebäude <b>${Math.min(D.n,BAUTEN.length)} von ${BAUTEN.length}</b></span><span>Welle <b>${D.w}</b></span>`);
+ function panel(){const D=S.dorf,s=stand(),v=dTempo(),hz=s.h.filter(h=>h&&['huette','haus','steinhaus','taverne','schloss'].includes(h.t)).length;$('dName').textContent=dPlan().name;
+  set($('dBau'),!s.p?'<b>Dein Dorf ist fertig!</b>':`<b>${dName(D.n)}</b><span>${!v?'Wähle eine Heldin':M.length?'Pause, Monster!':'fertig in '+zeit((dArbeit()-D.p)/v)}</span>`);$('dBar').style.width=(s.p?D.p/dArbeit()*100:100)+'%';
+  set($('dInfo'),`<span>Verdienst <b>+${D.n*5} %</b></span><span>Häuser <b>${hz}</b></span><span>Mauer <b>${s.wand?WAND[s.wand.e]:'keine'}</b></span><span>Welle <b>${D.w}</b></span>`);
   const k=$('dRuf');set(k,M.length?`Zuschlagen! (${M.length})`:`Monster rufen${v?` (kommen in ${Math.max(0,Math.ceil(wt))} s)`:''}`);k.disabled=!v}
- function wahl(){const T=S.dorf.t,q=$('dWahl'),X=q.scrollLeft;$('dZahl').textContent=`Dein Bautrupp: ${T.length} von 5`;q.innerHTML=H.filter(c=>S.own[c.id]).map(c=>`<button data-dw="${c.id}" aria-pressed="${T.includes(c.id)}">${kopf(c,S.own[c.id].m)}${c.n}<small>Kraft ${fmt(Math.round(kraft(c.id)*10))}</small></button>`).join('');q.scrollLeft=X}
- // Bedienung: ziehen verschiebt das Dorf, antippen trifft Monster
- let zg=null;cv.onpointerdown=e=>{zg={x:e.clientX,c:cam,w:0};try{cv.setPointerCapture(e.pointerId)}catch{}};cv.onpointermove=e=>{if(!zg)return;const d=e.clientX-zg.x;if(Math.abs(d)>8)zg.w=1;if(zg.w){cam=zg.c-d/Z;frei=9}};cv.onpointercancel=()=>zg=null;
- cv.onpointerup=e=>{if(zg&&!zg.w){const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)/Z+cam-W/Z/2,Y=900-(Ho-(e.clientY-r.top))/Z;if(!hauen(X,Y)){const f=F.find(f=>!f.ko&&Math.abs(f.x-X)<32&&Y<f.y&&Y>f.y-120);if(f&&!M.length){f.st='jubel';f.z=1.6;f.geht=0;text(f.x,f.y-130,['Hallo!','Juhu!','Das wird toll!','Weiter gehts!'][Math.random()*4|0],'#fff',20)}}}zg=null};
- cv.onkeydown=e=>{const d={ArrowLeft:-120,ArrowRight:120}[e.key];if(d){e.preventDefault();cam+=d;frei=9}};
- let pz=0;return{kampf:()=>M.length>0,bild(dt){rechne(dt);male();if((pz-=dt)<0){pz=.25;panel()}},auf(){team();wahl();panel()},ab(){M=[];G=[];P=[];bt=0;wt=Math.max(wt,20);F.forEach(f=>{f.ko=0;f.hp=1;f.st='warten';f.z=.5})},
-  waehle(id){const T=S.dorf.t,i=T.indexOf(id),n=H.find(c=>c.id===id).n;if(M.length){say('Erst die Monster vertreiben!');return}if(i>=0)T.splice(i,1);else if(T.length<5)T.push(id);else{say('Es können nur 5 Heldinnen bauen. Tippe zuerst eine an, die Pause macht.');return}store();team();wahl();panel();say(i>=0?`${n} macht Pause.`:`${n} baut jetzt mit.`);$('dWahl').querySelector(`[data-dw=${id}]`)?.focus({preventScroll:true})},
-  ruf(){if(M.length)hauen();else start()},fertig(f){if(tab==='dorf'){S.dorf.n--;jubel();const b=platz();S.dorf.n++;text(b[2],b[3]-b[5]-10,'Fertig!','#ffd43b',34);wahl()}}}})();
+ function wahl(){const T5=S.dorf.t,q=$('dWahl'),X=q.scrollLeft;$('dZahl').textContent=`Dein Bautrupp: ${T5.length} von 5`;q.innerHTML=H.filter(c=>S.own[c.id]).map(c=>`<button data-dw="${c.id}" aria-pressed="${T5.includes(c.id)}">${kopf(c,S.own[c.id].m)}${c.n}<small>Kraft ${fmt(Math.round(kraft(c.id)*10))}</small></button>`).join('');q.scrollLeft=X}
+ // Bedienung: ziehen verschiebt, zwei Finger oder Mausrad zoomen, antippen trifft Monster
+ const zoom=(f,X=W/2,Y=Ho/2)=>{const a=cx+(X-W/2)/Z,b=cy+(Y-Ho/2)/Z;Z*=f;const mi=Math.max(W,Ho)/GR;Z=Math.min(2.4,Math.max(mi,Z));cx=a-(X-W/2)/Z;cy=b-(Y-Ho/2)/Z;grenz();frei=12};
+ const fi=new Map;let weg=0,ab=null;cv.onpointerdown=e=>{fi.set(e.pointerId,[e.clientX,e.clientY]);if(fi.size===1){weg=0;ab=[e.clientX,e.clientY]}else weg=1;try{cv.setPointerCapture(e.pointerId)}catch{}};
+ cv.onpointermove=e=>{const a=fi.get(e.pointerId);if(!a)return;if(fi.size===2){const b=[...fi].find(q=>q[0]!==e.pointerId)[1],r=cv.getBoundingClientRect(),d0=Math.hypot(a[0]-b[0],a[1]-b[1])||1,d1=Math.hypot(e.clientX-b[0],e.clientY-b[1]);zoom(d1/d0,(e.clientX+b[0])/2-r.left,(e.clientY+b[1])/2-r.top)}else{if(Math.hypot(e.clientX-ab[0],e.clientY-ab[1])>8)weg=1;if(weg){cx-=(e.clientX-a[0])/Z;cy-=(e.clientY-a[1])/Z;frei=12;grenz()}}fi.set(e.pointerId,[e.clientX,e.clientY])};
+ cv.onpointercancel=e=>fi.delete(e.pointerId);cv.onpointerup=e=>{const w=fi.delete(e.pointerId);if(!w||weg||fi.size)return;const r=cv.getBoundingClientRect(),X=(e.clientX-r.left-W/2)/Z+cx,Y=(e.clientY-r.top-Ho/2)/Z+cy;if(M.length){hauen(X,Y);return}const f=F.find(f=>Math.abs(f.x-X)<20&&Y<f.y+6&&Y>f.y-66);if(f){f.sagt=['Hallo!','Juhu!','Das wird toll!','Schau mal, unser Dorf!'][Math.random()*4|0];f.sz=2.5;if(!f.geht&&f.st!=='hacken'){f.st='jubel';f.z=1.4}}};
+ cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0016),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+ cv.onkeydown=e=>{const d={ArrowLeft:[-80,0],ArrowRight:[80,0],ArrowUp:[0,-80],ArrowDown:[0,80]}[e.key];if(d){e.preventDefault();cx+=d[0]/Z;cy+=d[1]/Z;frei=12;grenz()}else if(e.key==='+')zoom(1.25);else if(e.key==='-')zoom(.8)};
+ $('dPlus').onclick=()=>zoom(1.35);$('dMinus').onclick=()=>zoom(1/1.35);$('dMitte').onclick=()=>{frei=0;Z=Math.max(Z,.85)};
+ return{kampf:()=>M.length>0,bild(dt){rechne(dt);male();if((pz-=dt)<0){pz=.25;panel()}},auf(){stand();team();wahl();panel()},ab(){M=[];G=[];P=[];bt=0;wh=new Map;wt=Math.max(wt,20);F.forEach(f=>{weiter(f);f.ko=0;f.hp=1;f.st='warten';f.z=.5})},
+  waehle(id){const L=S.dorf.t,i=L.indexOf(id),n=H.find(c=>c.id===id).n;if(M.length){say('Erst die Monster vertreiben!');return}if(i>=0)L.splice(i,1);else if(L.length<5)L.push(id);else{say('Es können nur 5 Heldinnen bauen. Tippe zuerst eine an, die Pause macht.');return}store();F.forEach(weiter);team();wahl();panel();say(i>=0?`${n} macht Pause.`:`${n} baut jetzt mit.`);$('dWahl').querySelector(`[data-dw=${id}]`)?.focus({preventScroll:true})},
+  ruf(){if(M.length)hauen();else start()},fertig(n){if(tab!=='dorf')return;const p=dPlan()[n];let q;if(p.a==='wand'){const w=p.W[p.W.length-1];q=[(w.x+.5)*FE,w.y*FE]}else q=ort(p.c);text(q[0],q[1]-(p.a==='wand'?60:100),'Fertig!','#ffd43b',26,1.6);if(!ruhig)for(let i=0;i<46;i++)teil({x:q[0]+R(-55,55),y:q[1]-R(10,90),vx:R(-55,55),vy:R(-130,-30),g:150,r:R(3,5.5),eck:1,va:R(-7,7),c:['#ff6b57','#ffd43b','#2cc0bd','#fff','#ff8ad0'][i%5],L:R(1.2,2.2)});F.forEach(f=>{if(f.st==='bauen'){f.st='jubel';f.z=1.6}});wahl()}}})();
 /* ---------- Boxen ---------- */
 function roll(i){let x=Math.random()*100,r=0;const o=BOXES[i].odds;while(r<o.length-1&&(x-=o[r])>=0)r++;while(!o[r])r--;const p=H.filter(c=>c.r===r);return p[Math.floor(Math.random()*p.length)]}
 function open(i,n){
@@ -567,7 +644,7 @@ $('reset').onclick=()=>{if(!sure){sure=true;$('reset').textContent='Wirklich all
 /* ---------- Start ---------- */
 fx=partikel($('fx'));if(!ruhig)requestAnimationFrame(takt);else{let v=0;const q=n=>{requestAnimationFrame(q);const d=Math.min(.05,(n-v)/1e3);v=n;if(tab==='dorf'&&!document.hidden)dorf.bild(d)};requestAnimationFrame(q)}BOXES.forEach((_,i)=>{new Image().src=`img/auf${i}.webp`});
 function start(d){let o=d?.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
- S=clean(o);if(d?.mode!=null)mode=d.mode;go(d?.tab);let last=Date.now();const catchUp=()=>{const now=Date.now(),s=Math.min(28800,Math.max(0,(now-last)/1e3)),g=total()*s;last=now;S.gold+=g;const f=tab==='dorf'&&dorf.kampf()&&s<5?[]:dorfZeit(s);if(s>60)say(`Willkommen zurück! Verdient: ${fmt(g)} Münzen${f.length?`, im Dorf fertig: ${f.length}`:''}`);else if(f.length){const b=BAUTEN[f[0]%BAUTEN.length];say(`${b[1]} fertig! Alle verdienen 5 % mehr.`);store();dorf.fertig()}tick()};
+ S=clean(o);if(d?.mode!=null)mode=d.mode;go(d?.tab);let last=Date.now();const catchUp=()=>{const now=Date.now(),s=Math.min(28800,Math.max(0,(now-last)/1e3)),g=total()*s;last=now;S.gold+=g;const f=tab==='dorf'&&dorf.kampf()&&s<5?[]:dorfZeit(s);if(s>60)say(`Willkommen zurück! Verdient: ${fmt(g)} Münzen${f.length?`, im Dorf fertig: ${f.length}`:''}`);else if(f.length){say(`${dName(f[0])} fertig! Alle verdienen 5 % mehr.`);store();dorf.fertig(f[0])}tick()};
  last=S.at;draw();catchUp();setInterval(catchUp,200);setInterval(store,5000);addEventListener('pagehide',store)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S:{...S,at:Date.now()},mode,tab}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
